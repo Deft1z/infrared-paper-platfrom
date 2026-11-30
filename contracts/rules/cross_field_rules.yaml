@@ -1,0 +1,38 @@
+version: v2
+source: contracts/schema/field_registry.json
+rules:
+  - name: material_equipment_matches_growth_method
+    fields: [material.Sample_Master.Growth_Method, material.Equipment.Equipment_Type]
+    description: Equipment.Equipment_Type must be validated against Sample_Master.Growth_Method.
+    enforcement: application
+    status: mapping_pending_manual_approval
+  - name: characterization_unit_matches_parameter
+    fields: [material.Characterization_Others.Parameter, material.Characterization_Others.Unit]
+    description: Unit must be validated against Parameter and its physical dimension.
+    enforcement: application
+    status: parameter_unit_dictionary_pending_manual_approval
+  - name: device_junction_type_matches_architecture
+    fields: [device.Device_Master.Device_Architecture, device.Device_Master.Junction_Type]
+    description: Junction_Type must be validated against Device_Architecture.
+    enforcement: application
+    status: mapping_pending_manual_approval
+  - name: wet_etchant_requires_wet_etch
+    fields: [device.Etching_Process.Etch_Type, device.Etching_Process.Wet_Etchant_System]
+    description: Wet_Etchant_System is applicable only when Etch_Type is wet.
+    enforcement: application
+    status: implementable
+  - name: device_sample_link
+    fields: [device.Device_Master.Sample_ID, material.Sample_Master.Sample_ID]
+    description: When Device_Master.Sample_ID is not NA, it must resolve to material Sample_Master.Sample_ID.
+    enforcement: application
+    status: implementable_after_cross_database_repository_is_added
+  - name: performance_iv_bias_required_for_current_point
+    fields: [device.Performance_IV.Bias_V, device.Performance_IV.Current_A, device.Performance_IV.Current_Density_A_cm2, device.Performance_IV.R0A_Ohm_cm2]
+    description: Bias_V is required for a current/current-density point, but may be NULL for an R0A-only record.
+    enforcement: database_and_application
+    status: implemented
+  - name: isolation_implant_is_not_junction_formation
+    fields: [device.Junction_Formation.Method]
+    description: Implantation explicitly used only for device/pixel isolation must not create a Junction_Formation row; preserve it as an out_of_schema runtime unresolved claim.
+    enforcement: prompt_and_application
+    status: implemented

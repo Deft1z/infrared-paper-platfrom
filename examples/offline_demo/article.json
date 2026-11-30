@@ -1,0 +1,20 @@
+{
+  "title": "Tracing the growth method of a fictional HgCdTe sample",
+  "abstract": "This fictional HgCdTe specimen provides a worked example of linking a growth method to a named sample.",
+  "paragraphs": [
+    {
+      "type": "body_div",
+      "paragraph_idx": 0,
+      "pagenum": 0,
+      "head": "Abstract",
+      "paragraph": "This fictional HgCdTe specimen provides a worked example of linking a growth method to a named sample."
+    },
+    {
+      "type": "body_div",
+      "paragraph_idx": 1,
+      "pagenum": 0,
+      "head": "Methods",
+      "paragraph": "The HgCdTe sample Cedar-7 was grown by molecular beam epitaxy (MBE) on a buffer layer."
+    }
+  ]
+}

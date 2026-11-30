@@ -1,0 +1,22 @@
+version: v1
+source: contracts/schema/field_registry.json
+rules:
+  - field_pattern: "*_pct"
+    minimum: 0
+    maximum: 100
+  - field: Composition_x
+    minimum: 0
+    maximum: 1
+  - field: Confidence
+    minimum: 0
+    maximum: 1
+  - field_pattern: "*_um"
+    minimum: 0
+  - field_pattern: "*_nm"
+    minimum: 0
+  - field_pattern: "*_K"
+    minimum: 0
+  - field_pattern: "*_C"
+    minimum: -273.15
+notes:
+  - Range checks are sanity checks; field-specific scientific exceptions require review.

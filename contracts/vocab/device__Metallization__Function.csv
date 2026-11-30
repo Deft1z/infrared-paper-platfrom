@@ -1,0 +1,7 @@
+"code","zh","en","definition","since_version"
+"ohmic_contact_n","","","{ohmic_contact_n, ohmic_contact_p, schottky, UBM, bump, interconnect, other}","v1"
+"ohmic_contact_p","","","{ohmic_contact_n, ohmic_contact_p, schottky, UBM, bump, interconnect, other}","v1"
+"schottky","","","{ohmic_contact_n, ohmic_contact_p, schottky, UBM, bump, interconnect, other}","v1"
+"UBM","","","{ohmic_contact_n, ohmic_contact_p, schottky, UBM, bump, interconnect, other}","v1"
+"bump","","","{ohmic_contact_n, ohmic_contact_p, schottky, UBM, bump, interconnect, other}","v1"
+"interconnect","","","{ohmic_contact_n, ohmic_contact_p, schottky, UBM, bump, interconnect, other}","v1"

@@ -1,0 +1,7 @@
+"code","zh","en","definition","since_version"
+"diffusion","","","{diffusion, GR, BTB_tunneling, TAT, surface_leakage, mixed}","v1"
+"GR","","","{diffusion, GR, BTB_tunneling, TAT, surface_leakage, mixed}","v1"
+"BTB_tunneling","","","{diffusion, GR, BTB_tunneling, TAT, surface_leakage, mixed}","v1"
+"TAT","","","{diffusion, GR, BTB_tunneling, TAT, surface_leakage, mixed}","v1"
+"surface_leakage","","","{diffusion, GR, BTB_tunneling, TAT, surface_leakage, mixed}","v1"
+"mixed","","","{diffusion, GR, BTB_tunneling, TAT, surface_leakage, mixed}","v1"

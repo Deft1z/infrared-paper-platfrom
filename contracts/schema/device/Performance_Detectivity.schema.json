@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "infrared-extraction/device/Performance_Detectivity",
+  "title": "Performance_Detectivity (device)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "Device_ID": {
+      "type": "string",
+      "description": "外键",
+      "x-mysql-type": "VARCHAR(64)",
+      "x-spec-required": true
+    },
+    "Test_Temperature_K": {
+      "type": "number",
+      "description": "测试温度（K）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": true
+    },
+    "Bias_V": {
+      "type": "number",
+      "description": "偏压（V）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": true
+    },
+    "D_star_peak_Jones": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "峰值波长 D*（Jones）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "D_star_BB_Jones": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "黑体 D*（Jones）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "D_star_BLIP": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "true/false 是否达到 BLIP",
+      "x-mysql-type": "TINYINT(1)",
+      "x-spec-required": false
+    },
+    "BB_Temperature_K": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "黑体温度（K）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "FOV_deg": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "视场角（半角，°）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "FOV_f_number": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "f/# 表示",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false
+    },
+    "Background_Temp_K": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "背景温度（K）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Modulation_Freq_Hz": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "调制频率（Hz）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Integration_Time_us": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "积分时间（μs）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Responsivity_A_W_peak": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "峰值波长响应率（A/W）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Responsivity_A_W_BB": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "黑体响应率（A/W）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "QE_external_pct": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "外量子效率（%）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "QE_internal_pct": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "内量子效率（%）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "AR_Coated": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "true/false（含 AR 镀膜）",
+      "x-mysql-type": "TINYINT(1)",
+      "x-spec-required": false
+    },
+    "Notes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "—",
+      "x-mysql-type": "TEXT",
+      "x-spec-required": false
+    }
+  },
+  "required": [
+    "Device_ID",
+    "Test_Temperature_K",
+    "Bias_V"
+  ],
+  "x-source-specification": "碲镉汞红外探测器器件工艺参数抽取规范_v2.0.docx",
+  "x-source-table": "表 15 Performance_Detectivity（D*/响应率/QE 汇总）",
+  "x-cardinality": "not_finalized_by_spec"
+}

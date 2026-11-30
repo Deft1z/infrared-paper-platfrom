@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "infrared-platfrom"
+version = "0.1.0"
+description = "Multi-agent scientific literature extraction with paper-level checkpoints, traceable evidence and a 35-table review interface"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["jsonschema>=4.23", "mysql-connector-python>=9.0", "openai>=1.100", "PyMuPDF>=1.24"]
+
+[project.scripts]
+infrared-ingest = "infrared_extraction.ingest.__main__:main"
+infrared-paper-map = "infrared_extraction.planning.__main__:main"
+infrared-extract-task = "infrared_extraction.extraction.__main__:main"
+infrared-stage-candidates = "infrared_extraction.persistence.__main__:main"
+infrared-check-publication-gate = "infrared_extraction.workflow.publication_gate:main"
+infrared-run-workflow = "infrared_extraction.workflow.__main__:main"
+infrared-review = "scripts.export_run_tables:main"
+infrared-trace = "scripts.export_run_trace:main"
+infrared-vision-enrich = "infrared_extraction.vision.__main__:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "build>=1"]
+review = ["opencv-python-headless>=4.8"]
+workflow = ["langgraph>=1,<2", "langgraph-checkpoint-sqlite>=3,<4"]
+
+[tool.setuptools]
+package-dir = {"" = "src", scripts = "scripts"}
+
+[tool.setuptools.packages.find]
+where = ["src", "."]
+include = ["infrared_extraction", "infrared_extraction.*", "scripts"]
+
+[tool.setuptools.data-files]
+"share/infrared-platfrom/contracts" = ["contracts/CONTRACT_LOCK.json"]
+"share/infrared-platfrom/contracts/database" = ["contracts/database/*.sql", "contracts/database/*.md"]
+"share/infrared-platfrom/contracts/schema" = ["contracts/schema/*.json"]
+"share/infrared-platfrom/contracts/schema/material" = ["contracts/schema/material/*.json"]
+"share/infrared-platfrom/contracts/schema/device" = ["contracts/schema/device/*.json"]
+"share/infrared-platfrom/contracts/vocab" = ["contracts/vocab/*.csv", "contracts/vocab/*.json"]
+"share/infrared-platfrom/contracts/rules" = ["contracts/rules/*.json", "contracts/rules/*.yaml"]
+"share/infrared-platfrom/contracts/runtime" = ["contracts/runtime/*.json", "contracts/runtime/*.md"]
+"share/infrared-platfrom/contracts/review" = ["contracts/review/35_table_dictionary.json"]
+"share/infrared-platfrom/configs/prompts" = ["configs/prompts/*.md", "configs/prompts/*.json"]
+"share/infrared-platfrom/configs/models" = ["configs/models/*.example.json"]
+"share/infrared-platfrom/frontend/human-review" = ["frontend/human-review/*.js", "frontend/human-review/*.css", "frontend/human-review/*.html"]
+"share/infrared-platfrom/skills/hgcdte-literature-extraction" = ["skills/hgcdte-literature-extraction/SKILL.md"]
+"share/infrared-platfrom/infrastructure/mysql" = ["infrastructure/mysql/staging_schema_mysql.sql"]

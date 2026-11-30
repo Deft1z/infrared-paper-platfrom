@@ -1,0 +1,252 @@
+{
+  "registry_version": "v4-open-cv-na-2026-11-22",
+  "schemas": [
+    {
+      "domain": "device",
+      "table": "Anneal_Device",
+      "path": "contracts/schema/device/Anneal_Device.schema.json",
+      "field_count": 11,
+      "required_count": 5
+    },
+    {
+      "domain": "device",
+      "table": "Anti_Reflection",
+      "path": "contracts/schema/device/Anti_Reflection.schema.json",
+      "field_count": 9,
+      "required_count": 4
+    },
+    {
+      "domain": "device",
+      "table": "Backside_Process",
+      "path": "contracts/schema/device/Backside_Process.schema.json",
+      "field_count": 7,
+      "required_count": 1
+    },
+    {
+      "domain": "device",
+      "table": "Device_Master",
+      "path": "contracts/schema/device/Device_Master.schema.json",
+      "field_count": 31,
+      "required_count": 10
+    },
+    {
+      "domain": "device",
+      "table": "Doping_Profile",
+      "path": "contracts/schema/device/Doping_Profile.schema.json",
+      "field_count": 7,
+      "required_count": 3
+    },
+    {
+      "domain": "device",
+      "table": "Equipment",
+      "path": "contracts/schema/device/Equipment.schema.json",
+      "field_count": 5,
+      "required_count": 2
+    },
+    {
+      "domain": "device",
+      "table": "Etching_Process",
+      "path": "contracts/schema/device/Etching_Process.schema.json",
+      "field_count": 29,
+      "required_count": 4
+    },
+    {
+      "domain": "device",
+      "table": "Hybridization",
+      "path": "contracts/schema/device/Hybridization.schema.json",
+      "field_count": 11,
+      "required_count": 1
+    },
+    {
+      "domain": "device",
+      "table": "Junction_Formation",
+      "path": "contracts/schema/device/Junction_Formation.schema.json",
+      "field_count": 19,
+      "required_count": 2
+    },
+    {
+      "domain": "device",
+      "table": "Literature_Meta",
+      "path": "contracts/schema/device/Literature_Meta.schema.json",
+      "field_count": 18,
+      "required_count": 5
+    },
+    {
+      "domain": "device",
+      "table": "Metallization",
+      "path": "contracts/schema/device/Metallization.schema.json",
+      "field_count": 13,
+      "required_count": 3
+    },
+    {
+      "domain": "device",
+      "table": "Passivation",
+      "path": "contracts/schema/device/Passivation.schema.json",
+      "field_count": 12,
+      "required_count": 5
+    },
+    {
+      "domain": "device",
+      "table": "Performance_Detectivity",
+      "path": "contracts/schema/device/Performance_Detectivity.schema.json",
+      "field_count": 18,
+      "required_count": 3
+    },
+    {
+      "domain": "device",
+      "table": "Performance_FPA",
+      "path": "contracts/schema/device/Performance_FPA.schema.json",
+      "field_count": 15,
+      "required_count": 2
+    },
+    {
+      "domain": "device",
+      "table": "Performance_IV",
+      "path": "contracts/schema/device/Performance_IV.schema.json",
+      "field_count": 10,
+      "required_count": 2
+    },
+    {
+      "domain": "device",
+      "table": "Performance_Noise",
+      "path": "contracts/schema/device/Performance_Noise.schema.json",
+      "field_count": 9,
+      "required_count": 3
+    },
+    {
+      "domain": "device",
+      "table": "Performance_Spectral",
+      "path": "contracts/schema/device/Performance_Spectral.schema.json",
+      "field_count": 8,
+      "required_count": 3
+    },
+    {
+      "domain": "device",
+      "table": "Quality_Tag_Provenance",
+      "path": "contracts/schema/device/Quality_Tag_Provenance.schema.json",
+      "field_count": 14,
+      "required_count": 2
+    },
+    {
+      "domain": "device",
+      "table": "Wafer_Source",
+      "path": "contracts/schema/device/Wafer_Source.schema.json",
+      "field_count": 9,
+      "required_count": 1
+    },
+    {
+      "domain": "material",
+      "table": "Anneal",
+      "path": "contracts/schema/material/Anneal.schema.json",
+      "field_count": 10,
+      "required_count": 5
+    },
+    {
+      "domain": "material",
+      "table": "Bulk_Growth",
+      "path": "contracts/schema/material/Bulk_Growth.schema.json",
+      "field_count": 12,
+      "required_count": 2
+    },
+    {
+      "domain": "material",
+      "table": "Characterization_Others",
+      "path": "contracts/schema/material/Characterization_Others.schema.json",
+      "field_count": 7,
+      "required_count": 4
+    },
+    {
+      "domain": "material",
+      "table": "Composition_Profile",
+      "path": "contracts/schema/material/Composition_Profile.schema.json",
+      "field_count": 7,
+      "required_count": 1
+    },
+    {
+      "domain": "material",
+      "table": "Doping",
+      "path": "contracts/schema/material/Doping.schema.json",
+      "field_count": 11,
+      "required_count": 3
+    },
+    {
+      "domain": "material",
+      "table": "Electrical_Properties",
+      "path": "contracts/schema/material/Electrical_Properties.schema.json",
+      "field_count": 12,
+      "required_count": 5
+    },
+    {
+      "domain": "material",
+      "table": "Equipment",
+      "path": "contracts/schema/material/Equipment.schema.json",
+      "field_count": 7,
+      "required_count": 1
+    },
+    {
+      "domain": "material",
+      "table": "Literature_Meta",
+      "path": "contracts/schema/material/Literature_Meta.schema.json",
+      "field_count": 17,
+      "required_count": 5
+    },
+    {
+      "domain": "material",
+      "table": "LPE_Growth",
+      "path": "contracts/schema/material/LPE_Growth.schema.json",
+      "field_count": 12,
+      "required_count": 2
+    },
+    {
+      "domain": "material",
+      "table": "MBE_Growth",
+      "path": "contracts/schema/material/MBE_Growth.schema.json",
+      "field_count": 20,
+      "required_count": 1
+    },
+    {
+      "domain": "material",
+      "table": "MOCVD_Growth",
+      "path": "contracts/schema/material/MOCVD_Growth.schema.json",
+      "field_count": 13,
+      "required_count": 2
+    },
+    {
+      "domain": "material",
+      "table": "Optical_Properties",
+      "path": "contracts/schema/material/Optical_Properties.schema.json",
+      "field_count": 11,
+      "required_count": 1
+    },
+    {
+      "domain": "material",
+      "table": "Quality_Tag_Provenance",
+      "path": "contracts/schema/material/Quality_Tag_Provenance.schema.json",
+      "field_count": 14,
+      "required_count": 2
+    },
+    {
+      "domain": "material",
+      "table": "Sample_Master",
+      "path": "contracts/schema/material/Sample_Master.schema.json",
+      "field_count": 21,
+      "required_count": 7
+    },
+    {
+      "domain": "material",
+      "table": "Substrate_Prep",
+      "path": "contracts/schema/material/Substrate_Prep.schema.json",
+      "field_count": 8,
+      "required_count": 1
+    },
+    {
+      "domain": "material",
+      "table": "Surface_Morphology",
+      "path": "contracts/schema/material/Surface_Morphology.schema.json",
+      "field_count": 12,
+      "required_count": 1
+    }
+  ],
+  "table_count": 35,
+  "field_count": 449
+}

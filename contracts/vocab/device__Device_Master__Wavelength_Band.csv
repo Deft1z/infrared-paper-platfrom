@@ -1,0 +1,6 @@
+"code","zh","en","definition","since_version"
+"SWIR","","","{SWIR, MWIR, LWIR, VLWIR, Multi-band}","v1"
+"MWIR","","","{SWIR, MWIR, LWIR, VLWIR, Multi-band}","v1"
+"LWIR","","","{SWIR, MWIR, LWIR, VLWIR, Multi-band}","v1"
+"VLWIR","","","{SWIR, MWIR, LWIR, VLWIR, Multi-band}","v1"
+"Multi-band","","","{SWIR, MWIR, LWIR, VLWIR, Multi-band}","v1"

@@ -1,0 +1,43 @@
+{
+  "version": "1.1",
+  "policy": "Only keys explicitly listed here may merge compatible candidate rows. Missing key members preserve separate rows. Tables with key_strategy=owner_plus_conditions use exact-row deduplication until the specification approves a scientific condition key.",
+  "keys": {
+    "material.Literature_Meta": ["LIT_ID"],
+    "device.Literature_Meta": ["LIT_ID"],
+    "material.Sample_Master": ["Sample_ID"],
+    "device.Device_Master": ["Device_ID"],
+    "material.Anneal": ["Sample_ID", "Step"],
+    "device.Anneal_Device": ["Device_ID", "Step"],
+    "device.Etching_Process": ["Device_ID", "Step_No"],
+    "device.Passivation": ["Device_ID", "Layer_No"],
+    "device.Metallization": ["Device_ID", "Layer_No"],
+    "device.Anti_Reflection": ["Device_ID", "Layer_No"],
+    "material.Equipment": ["Sample_ID", "Equipment_Type", "Vendor_Model"],
+    "device.Equipment": ["Device_ID", "Equipment_Type", "Vendor_Model"],
+    "material.Quality_Tag_Provenance": ["Sample_ID", "Field_Name", "Source_Page", "Source_Locator", "Raw_Value"],
+    "device.Quality_Tag_Provenance": ["Device_ID", "Field_Name", "Source_Page", "Source_Locator", "Raw_Value"]
+  },
+  "table_policies": {
+    "material.MBE_Growth": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "material.LPE_Growth": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "material.MOCVD_Growth": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "material.Bulk_Growth": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "material.Substrate_Prep": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "material.Doping": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "material.Electrical_Properties": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "material.Optical_Properties": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "material.Surface_Morphology": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "material.Composition_Profile": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "material.Characterization_Others": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "device.Wafer_Source": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "device.Junction_Formation": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "device.Backside_Process": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "device.Hybridization": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "device.Doping_Profile": {"cardinality": "one_to_many", "key_strategy": "owner_plus_conditions"},
+    "device.Performance_IV": {"cardinality": "one_to_many_measurement_points", "key_strategy": "owner_plus_conditions"},
+    "device.Performance_Spectral": {"cardinality": "one_to_many_measurement_points", "key_strategy": "owner_plus_conditions"},
+    "device.Performance_Detectivity": {"cardinality": "one_to_many_measurement_points", "key_strategy": "owner_plus_conditions"},
+    "device.Performance_Noise": {"cardinality": "one_to_many_measurement_points", "key_strategy": "owner_plus_conditions"},
+    "device.Performance_FPA": {"cardinality": "one_to_many_measurement_points", "key_strategy": "owner_plus_conditions"}
+  }
+}

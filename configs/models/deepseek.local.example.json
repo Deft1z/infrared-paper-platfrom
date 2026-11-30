@@ -1,0 +1,12 @@
+{
+  "provider": "deepseek",
+  "api_key": "REPLACE_WITH_YOUR_DEEPSEEK_KEY",
+  "base": "https://api.deepseek.com",
+  "model": "deepseek-flash",
+  "timeout_seconds": 180,
+  "max_tokens": 32768,
+  "thinking": true,
+  "reasoning_effort": "max",
+  "image_detail": "original",
+  "max_retries": 2
+}

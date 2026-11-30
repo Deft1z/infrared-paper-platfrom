@@ -1,0 +1,6 @@
+"code","zh","en","definition","since_version"
+"junction_activation","","","{junction_activation, passivation, defect_anneal, Hg_vacancy, sidewall_repair, other}","v1"
+"passivation","","","{junction_activation, passivation, defect_anneal, Hg_vacancy, sidewall_repair, other}","v1"
+"defect_anneal","","","{junction_activation, passivation, defect_anneal, Hg_vacancy, sidewall_repair, other}","v1"
+"Hg_vacancy","","","{junction_activation, passivation, defect_anneal, Hg_vacancy, sidewall_repair, other}","v1"
+"sidewall_repair","","","{junction_activation, passivation, defect_anneal, Hg_vacancy, sidewall_repair, other}","v1"

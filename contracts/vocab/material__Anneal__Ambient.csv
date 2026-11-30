@@ -1,0 +1,7 @@
+"code","zh","en","definition","since_version"
+"Hg_saturated","","","{Hg_saturated, Te_rich, vacuum, H2, N2, Ar, other}","v1"
+"Te_rich","","","{Hg_saturated, Te_rich, vacuum, H2, N2, Ar, other}","v1"
+"vacuum","","","{Hg_saturated, Te_rich, vacuum, H2, N2, Ar, other}","v1"
+"H2","","","{Hg_saturated, Te_rich, vacuum, H2, N2, Ar, other}","v1"
+"N2","","","{Hg_saturated, Te_rich, vacuum, H2, N2, Ar, other}","v1"
+"Ar","","","{Hg_saturated, Te_rich, vacuum, H2, N2, Ar, other}","v1"

@@ -1,0 +1,5 @@
+"code","zh","en","definition","since_version"
+"square","","","{square, rect, circle, hex, other}","v1"
+"rect","","","{square, rect, circle, hex, other}","v1"
+"circle","","","{square, rect, circle, hex, other}","v1"
+"hex","","","{square, rect, circle, hex, other}","v1"

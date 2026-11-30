@@ -1,0 +1,10 @@
+* text=auto eol=lf
+# Contract digests include exact file bytes, including original mixed line endings.
+contracts/database/** -text whitespace=cr-at-eol
+contracts/schema/** -text whitespace=cr-at-eol
+contracts/rules/** -text whitespace=cr-at-eol
+contracts/vocab/** -text whitespace=cr-at-eol
+contracts/runtime/** -text whitespace=cr-at-eol
+configs/prompts/** -text whitespace=cr-at-eol
+*.png binary
+*.docx binary

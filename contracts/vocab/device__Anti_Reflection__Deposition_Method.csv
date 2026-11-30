@@ -1,0 +1,5 @@
+"code","zh","en","definition","since_version"
+"thermal_evap","","","{thermal_evap, e-beam_evap, IAD, sputter, other}","v1"
+"e-beam_evap","","","{thermal_evap, e-beam_evap, IAD, sputter, other}","v1"
+"IAD","","","{thermal_evap, e-beam_evap, IAD, sputter, other}","v1"
+"sputter","","","{thermal_evap, e-beam_evap, IAD, sputter, other}","v1"

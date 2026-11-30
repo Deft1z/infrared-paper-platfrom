@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "paper_id", "task_id", "task_type", "records", "entity_revision_proposals", "unresolved"],
+  "properties": {
+    "schema_version": {"const": "1.0"}, "paper_id": {"type": "string"}, "task_id": {"type": "string"}, "task_type": {"type": "string"},
+    "records": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+      "required": ["record_temp_id", "target_table", "owner_entity_id", "record_status", "applicability_evidence_ids", "fields"],
+      "properties": {
+        "record_temp_id": {"type": "string"}, "target_table": {"type": "string"}, "owner_entity_id": {"type": "string"},
+        "record_status": {"enum": ["extracted", "partial", "applicable_but_not_reported", "conflict"]},
+        "applicability_evidence_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "fields": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": false,
+          "required": ["s", "r", "e", "c"],
+          "properties": {"s": {"enum": ["asserted", "uncertain", "conflict"]}, "r": {"type": ["string", "number", "boolean", "null"]}, "u": {"type": ["string", "null"]}, "v": {"type": ["string", "number", "integer", "boolean", "array", "null"]}, "nu": {"type": ["string", "null"]}, "e": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}, "c": {"type": ["number", "null"], "minimum": 0, "maximum": 1}, "nn": {"type": "string"}, "candidates": {"type": "array", "items": {"type": "object"}}}
+        }}
+      }
+    }},
+    "entity_revision_proposals": {"type": "array", "items": {"type": "object"}},
+    "unresolved": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+      "required": ["issue_id", "kind", "description", "raw_value", "evidence_ids"],
+      "properties": {
+        "issue_id": {"type": "string"},
+        "kind": {"enum": ["out_of_schema", "cv_unmapped", "vocab_extension_candidate", "entity_assignment", "source_scope", "unit_ambiguous", "figure_digitization", "other"]},
+        "description": {"type": "string"},
+        "raw_value": {"type": ["string", "number", "boolean", "null"]},
+        "raw_unit": {"type": ["string", "null"]},
+        "evidence_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true},
+        "owner_entity_id": {"type": ["string", "null"]},
+        "suggested_table": {"type": ["string", "null"]},
+        "suggested_field": {"type": ["string", "null"]}
+      }
+    }}
+  }
+}

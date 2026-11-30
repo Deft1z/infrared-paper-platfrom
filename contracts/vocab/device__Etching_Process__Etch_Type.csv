@@ -1,0 +1,8 @@
+"code","zh","en","definition","since_version"
+"wet","","","{wet, dry_RIE, dry_ICP, dry_ECR, IBE, CAIBE, ALE, other}","v1"
+"dry_RIE","","","{wet, dry_RIE, dry_ICP, dry_ECR, IBE, CAIBE, ALE, other}","v1"
+"dry_ICP","","","{wet, dry_RIE, dry_ICP, dry_ECR, IBE, CAIBE, ALE, other}","v1"
+"dry_ECR","","","{wet, dry_RIE, dry_ICP, dry_ECR, IBE, CAIBE, ALE, other}","v1"
+"IBE","","","{wet, dry_RIE, dry_ICP, dry_ECR, IBE, CAIBE, ALE, other}","v1"
+"CAIBE","","","{wet, dry_RIE, dry_ICP, dry_ECR, IBE, CAIBE, ALE, other}","v1"
+"ALE","","","{wet, dry_RIE, dry_ICP, dry_ECR, IBE, CAIBE, ALE, other}","v1"

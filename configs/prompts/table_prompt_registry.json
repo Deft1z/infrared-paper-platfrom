@@ -1,0 +1,2348 @@
+{
+  "registry_version": "v4-open-cv-na-2026-11-22",
+  "authority": [
+    "contracts/schema/**/*.schema.json",
+    "contracts/vocab/*.csv",
+    "contracts/rules/unit_conversion.yaml",
+    "configs/prompts/prompt_contract.md"
+  ],
+  "table_count": 35,
+  "tables": [
+    {
+      "qualified_table": "device.Anneal_Device",
+      "task_families": [
+        "device_fabrication"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [
+        "device.Device_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "Step"
+      ],
+      "schema_path": "contracts/schema/device/Anneal_Device.schema.json",
+      "extractable_fields": [
+        "Step",
+        "Anneal_Purpose",
+        "Temperature_C",
+        "Duration_h",
+        "Ambient",
+        "Hg_Source_Temp_C",
+        "Ramp_Up_Rate_C_per_min",
+        "Ramp_Down_Rate_C_per_min",
+        "Equipment_Type",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Step",
+        "Temperature_C",
+        "Duration_h",
+        "Ambient"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Anneal_Purpose": [
+          "junction_activation",
+          "passivation",
+          "defect_anneal",
+          "Hg_vacancy",
+          "sidewall_repair"
+        ],
+        "Ambient": [
+          "Hg_saturated",
+          "Te_rich",
+          "vacuum",
+          "H2",
+          "N2",
+          "Ar",
+          "forming_gas"
+        ],
+        "Equipment_Type": [
+          "tube_furnace",
+          "RTA",
+          "ampoule"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Temperature_C",
+        "Duration_h",
+        "Hg_Source_Temp_C",
+        "Ramp_Up_Rate_C_per_min",
+        "Ramp_Down_Rate_C_per_min"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Anti_Reflection",
+      "task_families": [
+        "device_fabrication"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [
+        "device.Device_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "Layer_No"
+      ],
+      "schema_path": "contracts/schema/device/Anti_Reflection.schema.json",
+      "extractable_fields": [
+        "Side",
+        "Layer_No",
+        "Material",
+        "Thickness_nm",
+        "Design_Wavelength_um",
+        "Reflectance_pct",
+        "Deposition_Method",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Layer_No",
+        "Material",
+        "Thickness_nm"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Side": [
+          "front",
+          "back",
+          "both"
+        ],
+        "Material": [
+          "ZnS",
+          "ZnSe",
+          "MgF2",
+          "YF3",
+          "BaF2",
+          "Ge",
+          "Si",
+          "multi"
+        ],
+        "Deposition_Method": [
+          "thermal_evap",
+          "e-beam_evap",
+          "IAD",
+          "sputter"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Thickness_nm",
+        "Design_Wavelength_um"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Backside_Process",
+      "task_families": [
+        "device_fabrication"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [
+        "device.Device_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/device/Backside_Process.schema.json",
+      "extractable_fields": [
+        "Step",
+        "Final_Substrate_Thickness_um",
+        "Substrate_Removed_Completely",
+        "Etch_Stop_Method",
+        "Process_Sequence_Text",
+        "Notes"
+      ],
+      "database_required_fields": [],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Step": [
+          "lap",
+          "polish",
+          "chemo-mechanical",
+          "etch_thinning",
+          "AR",
+          "stress_relief"
+        ],
+        "Etch_Stop_Method": [
+          "none",
+          "etch_stop_layer",
+          "time"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Final_Substrate_Thickness_um",
+        "Substrate_Removed_Completely"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Device_Master",
+      "task_families": [
+        "device_fabrication"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": null,
+      "coupled_with": [
+        "device.Anneal_Device",
+        "device.Anti_Reflection",
+        "device.Backside_Process",
+        "device.Doping_Profile",
+        "device.Equipment",
+        "device.Etching_Process",
+        "device.Hybridization",
+        "device.Junction_Formation",
+        "device.Metallization",
+        "device.Passivation",
+        "device.Wafer_Source"
+      ],
+      "may_run_separately_after_entity_map": false,
+      "split_key": [
+        "LIT_ID",
+        "source_device_identity"
+      ],
+      "schema_path": "contracts/schema/device/Device_Master.schema.json",
+      "extractable_fields": [
+        "Device_Alias",
+        "Device_Architecture",
+        "Device_Format",
+        "Wavelength_Band",
+        "Cutoff_Wavelength_um",
+        "Cutoff_Definition",
+        "Absorber_Composition_x",
+        "x_Method",
+        "Absorber_Thickness_um",
+        "Absorber_Doping_Type",
+        "Absorber_Carrier_Concentration_cm3",
+        "Junction_Type",
+        "Junction_Shape",
+        "Junction_Length_um",
+        "Junction_Width_um",
+        "Junction_Diameter_um",
+        "Junction_Area_um2",
+        "Pixel_Pitch_um",
+        "Optical_Area_um2",
+        "Fill_Factor_pct",
+        "FPA_Format",
+        "Backside_Illumination",
+        "Substrate_Material",
+        "Substrate_Removed",
+        "Annealed",
+        "Free_Text_Summary",
+        "Authors_Conclusion",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Device_Architecture",
+        "Wavelength_Band",
+        "Cutoff_Wavelength_um",
+        "Absorber_Composition_x",
+        "Absorber_Thickness_um",
+        "Absorber_Doping_Type",
+        "Junction_Type",
+        "Junction_Area_um2"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Device_Architecture": [
+          "n-on-p_planar",
+          "n-on-p_mesa",
+          "p-on-n_planar",
+          "p-on-n_mesa",
+          "DLPH",
+          "HDVIP",
+          "nBn",
+          "pBp",
+          "XBn",
+          "APD-SAGCM",
+          "APD-SAM",
+          "TwoColor"
+        ],
+        "Device_Format": [
+          "single_pixel",
+          "linear_array",
+          "FPA_2D",
+          "mini_array"
+        ],
+        "Wavelength_Band": [
+          "SWIR",
+          "MWIR",
+          "LWIR",
+          "VLWIR",
+          "Multi-band"
+        ],
+        "Cutoff_Definition": [
+          "50%",
+          "70%",
+          "95%"
+        ],
+        "x_Method": [
+          "FTIR",
+          "PL",
+          "SIMS",
+          "EDS",
+          "XRD",
+          "calc"
+        ],
+        "Absorber_Doping_Type": [
+          "n",
+          "p",
+          "intrinsic",
+          "compensated"
+        ],
+        "Junction_Shape": [
+          "square",
+          "rect",
+          "circle",
+          "hex"
+        ],
+        "Substrate_Material": [
+          "CdZnTe",
+          "CdTe",
+          "GaAs",
+          "Si",
+          "Ge",
+          "sapphire"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Cutoff_Wavelength_um",
+        "Absorber_Composition_x",
+        "Absorber_Thickness_um",
+        "Absorber_Carrier_Concentration_cm3",
+        "Junction_Length_um",
+        "Junction_Width_um",
+        "Junction_Diameter_um",
+        "Junction_Area_um2",
+        "Pixel_Pitch_um",
+        "Optical_Area_um2",
+        "Authors_Conclusion"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Doping_Profile",
+      "task_families": [
+        "device_fabrication"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [
+        "device.Device_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/device/Doping_Profile.schema.json",
+      "extractable_fields": [
+        "Profile_Method",
+        "Direction",
+        "Position_um",
+        "Concentration_cm3",
+        "Carrier_Type",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Position_um",
+        "Concentration_cm3"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Profile_Method": [
+          "SIMS",
+          "C-V",
+          "ECV",
+          "Hall_step",
+          "calc"
+        ],
+        "Direction": [
+          "depth",
+          "lateral"
+        ],
+        "Carrier_Type": [
+          "n",
+          "p",
+          "total"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Position_um"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Equipment",
+      "task_families": [
+        "device_fabrication"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [
+        "device.Device_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/device/Equipment.schema.json",
+      "extractable_fields": [
+        "Equipment_Type",
+        "Vendor_Model",
+        "Base_Pressure_Torr",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Equipment_Type"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Equipment_Type": [
+          "ICP",
+          "RIE",
+          "IBE",
+          "PECVD",
+          "LPCVD",
+          "ALD",
+          "evaporator",
+          "sputter",
+          "lithography",
+          "hybridizer"
+        ]
+      },
+      "unit_sensitive_fields": [],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": "Equipment can support several process records; equipment-to-step linkage needs review."
+    },
+    {
+      "qualified_table": "device.Etching_Process",
+      "task_families": [
+        "device_fabrication"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [
+        "device.Device_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "Step_No"
+      ],
+      "schema_path": "contracts/schema/device/Etching_Process.schema.json",
+      "extractable_fields": [
+        "Step_No",
+        "Etch_Type",
+        "Purpose",
+        "Mask_Material",
+        "Mask_Thickness_nm",
+        "Wet_Etchant_System",
+        "Wet_Etchant_Composition",
+        "Wet_Etch_Temp_C",
+        "Wet_Etch_Time_s",
+        "Dry_Gas_Mix",
+        "Dry_Total_Flow_sccm",
+        "Chamber_Pressure_mTorr",
+        "RF_Power_W",
+        "ICP_Power_W",
+        "DC_Bias_V",
+        "Substrate_Temp_C",
+        "Ion_Energy_eV",
+        "Ion_Beam_Current_mA",
+        "Etch_Rate_nm_per_min",
+        "Selectivity_to_Mask",
+        "Selectivity_to_Stop",
+        "Endpoint_Detection",
+        "Sidewall_Profile",
+        "Sidewall_Angle_deg",
+        "Mesa_Height_um",
+        "Damage_Repair",
+        "Equipment_Model",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Step_No",
+        "Etch_Type",
+        "Mask_Material"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Etch_Type": [
+          "wet",
+          "dry_RIE",
+          "dry_ICP",
+          "dry_ECR",
+          "IBE",
+          "CAIBE",
+          "ALE"
+        ],
+        "Purpose": [
+          "mesa",
+          "isolation_trench",
+          "via",
+          "surface_clean",
+          "polish"
+        ],
+        "Mask_Material": [
+          "photoresist",
+          "SiO2",
+          "SiN",
+          "Ni",
+          "Cr",
+          "Al",
+          "Ti",
+          "multi-layer",
+          "none"
+        ],
+        "Endpoint_Detection": [
+          "OES",
+          "laser_interferometry",
+          "time",
+          "none"
+        ],
+        "Sidewall_Profile": [
+          "vertical",
+          "positive_taper",
+          "negative_taper",
+          "undercut",
+          "microtrench",
+          "scalloped"
+        ],
+        "Damage_Repair": [
+          "none",
+          "anneal",
+          "wet_dip",
+          "plasma_treatment"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Mask_Thickness_nm",
+        "Wet_Etchant_Composition",
+        "Wet_Etch_Temp_C",
+        "Substrate_Temp_C",
+        "Ion_Beam_Current_mA",
+        "Etch_Rate_nm_per_min",
+        "Mesa_Height_um"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Hybridization",
+      "task_families": [
+        "device_fabrication"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [
+        "device.Device_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/device/Hybridization.schema.json",
+      "extractable_fields": [
+        "ROIC_Vendor_Model",
+        "ROIC_Process_Node",
+        "Bonding_Method",
+        "Bond_Temp_C",
+        "Bond_Force_N",
+        "Alignment_Accuracy_um",
+        "Underfill_Material",
+        "Underfill_Cure_Temp_C_Time_h",
+        "Hybrid_Yield_pct",
+        "Notes"
+      ],
+      "database_required_fields": [],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Bonding_Method": [
+          "flip-chip",
+          "In-bump_compression",
+          "In-bump_reflow"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Bond_Temp_C",
+        "Alignment_Accuracy_um",
+        "Underfill_Cure_Temp_C_Time_h"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Junction_Formation",
+      "task_families": [
+        "device_fabrication"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [
+        "device.Device_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/device/Junction_Formation.schema.json",
+      "extractable_fields": [
+        "Method",
+        "Implant_Species",
+        "Implant_Energy_keV",
+        "Implant_Dose_cm2",
+        "Implant_Tilt_deg",
+        "Implant_Twist_deg",
+        "Implant_Mask_Material",
+        "Implant_Mask_Thickness_um",
+        "Implant_Multi_Energy",
+        "Implant_Energy_Profile",
+        "Diffusion_Source",
+        "Diffusion_Temp_C",
+        "Diffusion_Time_min",
+        "Activation_Anneal_Temp_C",
+        "Activation_Anneal_Time_h",
+        "Activation_Ambient",
+        "Junction_Depth_um",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Method"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Method": [
+          "B_implant",
+          "As_implant",
+          "P_implant",
+          "ion_milling",
+          "Hg_vacancy_diffusion",
+          "In_diffusion",
+          "As_diffusion",
+          "MBE_in_situ_pn",
+          "MOCVD_in_situ_pn",
+          "laser_anneal"
+        ],
+        "Implant_Mask_Material": [
+          "photoresist",
+          "SiO2",
+          "SiN",
+          "multi"
+        ],
+        "Activation_Ambient": [
+          "Hg_saturated",
+          "vacuum",
+          "N2",
+          "Ar",
+          "H2"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Implant_Mask_Thickness_um",
+        "Diffusion_Temp_C",
+        "Diffusion_Time_min",
+        "Activation_Anneal_Temp_C",
+        "Activation_Anneal_Time_h",
+        "Junction_Depth_um"
+      ],
+      "field_semantics": {
+        "Junction_Method": "Describe how the electrical junction is formed. Isolation-only implantation/etching is not junction formation."
+      },
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Literature_Meta",
+      "task_families": [
+        "literature_scope"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": null,
+      "coupled_with": [],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "LIT_ID"
+      ],
+      "schema_path": "contracts/schema/device/Literature_Meta.schema.json",
+      "extractable_fields": [
+        "DOI",
+        "Title",
+        "First_Author",
+        "Authors_Full",
+        "Affiliation_First",
+        "Country_First",
+        "Journal_or_Source",
+        "Year",
+        "Volume / Issue / Pages",
+        "Document_Type",
+        "Language",
+        "Funding",
+        "Cited_By",
+        "PDF_Path",
+        "OCR_Status",
+        "Linked_Material_Lib",
+        "Ingest_Date"
+      ],
+      "database_required_fields": [
+        "DOI",
+        "Title",
+        "First_Author",
+        "Year"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Document_Type": [
+          "article",
+          "conf",
+          "thesis",
+          "report",
+          "patent",
+          "review",
+          "SPIE_proc"
+        ],
+        "Language": [
+          "zh",
+          "en",
+          "ru",
+          "fr",
+          "de",
+          "ja"
+        ],
+        "OCR_Status": [
+          "native",
+          "ocr_clean",
+          "ocr_dirty"
+        ]
+      },
+      "unit_sensitive_fields": [],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Metallization",
+      "task_families": [
+        "device_fabrication"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [
+        "device.Device_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "Layer_No"
+      ],
+      "schema_path": "contracts/schema/device/Metallization.schema.json",
+      "extractable_fields": [
+        "Layer_No",
+        "Function",
+        "Material",
+        "Stack_Description",
+        "Thickness_total_nm",
+        "Deposition_Method",
+        "Patterning",
+        "Bump_Diameter_um",
+        "Bump_Height_um",
+        "Bump_Pitch_um",
+        "Contact_Resistance_Ohm_cm2",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Layer_No",
+        "Material"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Function": [
+          "ohmic_contact_n",
+          "ohmic_contact_p",
+          "schottky",
+          "UBM",
+          "bump",
+          "interconnect"
+        ],
+        "Material": [
+          "In",
+          "Au",
+          "Cr/Au",
+          "Ti/Au",
+          "Ti/Pt/Au",
+          "Cr/Pt/Au",
+          "Al",
+          "Ag",
+          "Ni",
+          "multi"
+        ],
+        "Deposition_Method": [
+          "thermal_evap",
+          "e-beam_evap",
+          "sputter",
+          "electroplating",
+          "lift-off"
+        ],
+        "Patterning": [
+          "lift-off",
+          "etch-back",
+          "shadow_mask"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Thickness_total_nm",
+        "Bump_Diameter_um",
+        "Bump_Height_um",
+        "Bump_Pitch_um"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Passivation",
+      "task_families": [
+        "device_fabrication"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [
+        "device.Device_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "Layer_No"
+      ],
+      "schema_path": "contracts/schema/device/Passivation.schema.json",
+      "extractable_fields": [
+        "Layer_No",
+        "Material",
+        "Thickness_nm",
+        "Deposition_Method",
+        "Deposition_Temp_C",
+        "Deposition_Pressure_mTorr",
+        "Source_Gas_Or_Precursor",
+        "Plasma_Power_W",
+        "Post_Anneal",
+        "Equipment_Model",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Layer_No",
+        "Material",
+        "Thickness_nm",
+        "Deposition_Method"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Material": [
+          "CdTe",
+          "ZnS",
+          "CdS",
+          "SiO2",
+          "SiN",
+          "Si3N4",
+          "Al2O3",
+          "HfO2",
+          "AlN",
+          "anodic_oxide",
+          "multi"
+        ],
+        "Deposition_Method": [
+          "thermal_evaporation",
+          "e-beam_evaporation",
+          "sputtering",
+          "PECVD",
+          "LPCVD",
+          "ALD",
+          "anodic",
+          "photochemical"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Thickness_nm",
+        "Deposition_Temp_C"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Performance_Detectivity",
+      "task_families": [
+        "device_performance"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [
+        "device.Performance_Noise",
+        "device.Performance_Spectral"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "Test_Temperature_K",
+        "Bias_V",
+        "reported_test_condition"
+      ],
+      "schema_path": "contracts/schema/device/Performance_Detectivity.schema.json",
+      "extractable_fields": [
+        "Test_Temperature_K",
+        "Bias_V",
+        "D_star_peak_Jones",
+        "D_star_BB_Jones",
+        "D_star_BLIP",
+        "BB_Temperature_K",
+        "FOV_deg",
+        "FOV_f_number",
+        "Background_Temp_K",
+        "Modulation_Freq_Hz",
+        "Integration_Time_us",
+        "Responsivity_A_W_peak",
+        "Responsivity_A_W_BB",
+        "QE_external_pct",
+        "QE_internal_pct",
+        "AR_Coated",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Test_Temperature_K",
+        "Bias_V"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {},
+      "unit_sensitive_fields": [
+        "Test_Temperature_K",
+        "BB_Temperature_K",
+        "Background_Temp_K",
+        "Modulation_Freq_Hz",
+        "AR_Coated"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": "Schema has no explicit wavelength column; retain an explicit but unmappable wavelength only in runtime unresolved evidence."
+    },
+    {
+      "qualified_table": "device.Performance_FPA",
+      "task_families": [
+        "device_performance"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "Test_Temperature_K",
+        "integration_or_frame_condition"
+      ],
+      "schema_path": "contracts/schema/device/Performance_FPA.schema.json",
+      "extractable_fields": [
+        "Test_Temperature_K",
+        "Integration_Time_us",
+        "F_number",
+        "Background_Temp_K",
+        "NETD_mK",
+        "NETD_Definition",
+        "Operability_pct",
+        "Operability_Criterion",
+        "Uniformity_RMS_pct",
+        "Crosstalk_pct",
+        "MTF_at_Nyquist",
+        "FPA_Yield_pct",
+        "Frame_Rate_Hz",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Test_Temperature_K"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "NETD_Definition": [
+          "300K_scene",
+          "295K_scene"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Test_Temperature_K",
+        "Background_Temp_K",
+        "Operability_Criterion",
+        "Frame_Rate_Hz"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Performance_IV",
+      "task_families": [
+        "device_performance"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "Test_Temperature_K",
+        "Bias_V",
+        "Light_Condition"
+      ],
+      "schema_path": "contracts/schema/device/Performance_IV.schema.json",
+      "extractable_fields": [
+        "Test_Temperature_K",
+        "Bias_V",
+        "Current_A",
+        "Current_Density_A_cm2",
+        "Light_Condition",
+        "R0A_Ohm_cm2",
+        "Activation_Energy_eV",
+        "Mechanism",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Test_Temperature_K"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Light_Condition": [
+          "dark",
+          "illuminated",
+          "BLIP_background"
+        ],
+        "Mechanism": [
+          "diffusion",
+          "GR",
+          "BTB_tunneling",
+          "TAT",
+          "surface_leakage",
+          "mixed"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Test_Temperature_K",
+        "Light_Condition"
+      ],
+      "field_semantics": {
+        "Bias_V": "Bias of an applied I-V/current point only. Do not put breakdown voltage, threshold voltage, sweep limit, or voltage range here; omit for an R0A-only report unless a bias is explicitly stated.",
+        "R0A_ohm_cm2": "Zero-bias differential resistance-area product; it does not require an invented Bias_V=0."
+      },
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Performance_Noise",
+      "task_families": [
+        "device_performance"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [
+        "device.Performance_Detectivity"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "Test_Temperature_K",
+        "Bias_V",
+        "Frequency_Hz"
+      ],
+      "schema_path": "contracts/schema/device/Performance_Noise.schema.json",
+      "extractable_fields": [
+        "Test_Temperature_K",
+        "Bias_V",
+        "Frequency_Hz",
+        "Noise_Current_A_per_sqrtHz",
+        "Knee_Frequency_Hz",
+        "White_Noise_Floor_A_per_sqrtHz",
+        "Dominant_Mechanism",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Test_Temperature_K",
+        "Bias_V"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Dominant_Mechanism": [
+          "shot",
+          "Johnson",
+          "GR",
+          "1/f",
+          "mixed"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Test_Temperature_K",
+        "Frequency_Hz",
+        "Noise_Current_A_per_sqrtHz",
+        "Knee_Frequency_Hz"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Performance_Spectral",
+      "task_families": [
+        "device_performance"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [
+        "device.Performance_Detectivity"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "Test_Temperature_K",
+        "Wavelength_um",
+        "Bias_V"
+      ],
+      "schema_path": "contracts/schema/device/Performance_Spectral.schema.json",
+      "extractable_fields": [
+        "Test_Temperature_K",
+        "Wavelength_um",
+        "Response_A_per_W",
+        "Response_relative",
+        "Bias_V",
+        "Test_Method",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Test_Temperature_K",
+        "Wavelength_um"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Test_Method": [
+          "FTIR",
+          "monochromator",
+          "blackbody"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Test_Temperature_K",
+        "Wavelength_um"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Quality_Tag_Provenance",
+      "task_families": [
+        "workflow_generated"
+      ],
+      "extraction_owner": "workflow",
+      "parent_table": null,
+      "coupled_with": [],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/device/Quality_Tag_Provenance.schema.json",
+      "extractable_fields": [
+        "Field_Name",
+        "Source_Page",
+        "Source_Locator",
+        "Raw_Value",
+        "Raw_Unit",
+        "Quality_Level",
+        "Confidence",
+        "Extracted_By",
+        "Extracted_At",
+        "Reviewed_By",
+        "Reviewed_At",
+        "Conflict_Flag",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Field_Name"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Quality_Level": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "unit_sensitive_fields": [],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "device.Wafer_Source",
+      "task_families": [
+        "device_fabrication"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "device.Device_Master",
+      "coupled_with": [
+        "device.Device_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Device_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/device/Wafer_Source.schema.json",
+      "extractable_fields": [
+        "Growth_Method",
+        "Growth_Vendor_Lab",
+        "Substrate_Vendor",
+        "Substrate_Orientation",
+        "Buffer_Material",
+        "Buffer_Thickness_um",
+        "As_grown_Type",
+        "Notes"
+      ],
+      "database_required_fields": [],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Growth_Method": [
+          "MBE",
+          "LPE",
+          "MOCVD",
+          "Bulk"
+        ],
+        "Buffer_Material": [
+          "CdTe",
+          "ZnTe",
+          "none"
+        ],
+        "As_grown_Type": [
+          "n",
+          "p",
+          "intrinsic",
+          "compensated"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Buffer_Thickness_um"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "material.Anneal",
+      "task_families": [
+        "material_growth"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "material.Sample_Master",
+      "coupled_with": [
+        "material.Sample_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Sample_ID",
+        "Step"
+      ],
+      "schema_path": "contracts/schema/material/Anneal.schema.json",
+      "extractable_fields": [
+        "Step",
+        "Anneal_Purpose",
+        "Temperature_C",
+        "Duration_h",
+        "Ambient",
+        "Hg_Source_Temp_C",
+        "Ramp_Up_Rate_C_per_min",
+        "Ramp_Down_Rate_C_per_min",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Step",
+        "Temperature_C",
+        "Duration_h",
+        "Ambient"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Anneal_Purpose": [
+          "p_to_n",
+          "n_to_p",
+          "vacancy_filling",
+          "defect_anneal"
+        ],
+        "Ambient": [
+          "Hg_saturated",
+          "Te_rich",
+          "vacuum",
+          "H2",
+          "N2",
+          "Ar"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Temperature_C",
+        "Duration_h",
+        "Hg_Source_Temp_C",
+        "Ramp_Up_Rate_C_per_min",
+        "Ramp_Down_Rate_C_per_min"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "material.Bulk_Growth",
+      "task_families": [
+        "material_growth"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "material.Sample_Master",
+      "coupled_with": [
+        "material.Sample_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Sample_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/material/Bulk_Growth.schema.json",
+      "extractable_fields": [
+        "Bulk_Method",
+        "Charge_Composition",
+        "Sealed_Ampoule",
+        "Crucible_Material",
+        "Tmax_C",
+        "Translation_Rate_mm_per_h",
+        "Gradient_C_per_cm",
+        "Total_Time_h",
+        "Annealed_Postgrowth",
+        "Wafer_Cut_Orientation",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Bulk_Method"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Bulk_Method": [
+          "Bridgman_vertical",
+          "Bridgman_horizontal",
+          "THM",
+          "SSR",
+          "accelerated_crucible"
+        ],
+        "Crucible_Material": [
+          "quartz",
+          "BN",
+          "graphite"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Charge_Composition",
+        "Tmax_C",
+        "Translation_Rate_mm_per_h",
+        "Gradient_C_per_cm",
+        "Total_Time_h",
+        "Wafer_Cut_Orientation"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": true,
+        "trigger_growth_methods": [
+          "Bridgman",
+          "THM",
+          "SSR"
+        ],
+        "requires_evidence": true
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "material.Characterization_Others",
+      "task_families": [
+        "material_characterization"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "material.Sample_Master",
+      "coupled_with": [],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Sample_ID",
+        "Technique",
+        "measurement_condition"
+      ],
+      "schema_path": "contracts/schema/material/Characterization_Others.schema.json",
+      "extractable_fields": [
+        "Technique",
+        "Parameter",
+        "Value",
+        "Unit",
+        "Test_Conditions",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Technique",
+        "Parameter",
+        "Value"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Technique": [
+          "SIMS",
+          "XPS",
+          "AES",
+          "TEM",
+          "XRD",
+          "ICP-MS"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Test_Conditions"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "material.Composition_Profile",
+      "task_families": [
+        "material_characterization"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "material.Sample_Master",
+      "coupled_with": [],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Sample_ID",
+        "Direction",
+        "Position_um"
+      ],
+      "schema_path": "contracts/schema/material/Composition_Profile.schema.json",
+      "extractable_fields": [
+        "Profile_Method",
+        "Direction",
+        "Position_um",
+        "Composition_x",
+        "x_Uncertainty",
+        "Notes"
+      ],
+      "database_required_fields": [],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Profile_Method": [
+          "SIMS",
+          "PL_mapping",
+          "FTIR_mapping",
+          "EDS_line"
+        ],
+        "Direction": [
+          "depth",
+          "lateral"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Position_um"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "material.Doping",
+      "task_families": [
+        "material_growth"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "material.Sample_Master",
+      "coupled_with": [
+        "material.Sample_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Sample_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/material/Doping.schema.json",
+      "extractable_fields": [
+        "Doping_Type",
+        "Doping_Stage",
+        "Dopant",
+        "Dopant_BEP_Torr",
+        "Dopant_Source_Temp_C",
+        "Implant_Energy_keV",
+        "Implant_Dose_cm2",
+        "Target_Carrier_Concentration_cm3",
+        "Activation_Method",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Doping_Type",
+        "Dopant"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Doping_Type": [
+          "n",
+          "p",
+          "intrinsic",
+          "compensated"
+        ],
+        "Doping_Stage": [
+          "in-situ",
+          "ion-implant",
+          "diffusion",
+          "post-anneal"
+        ],
+        "Dopant": [
+          "In",
+          "As",
+          "As2",
+          "Sb",
+          "I",
+          "Hg-vacancy",
+          "Au"
+        ],
+        "Activation_Method": [
+          "anneal",
+          "none"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Dopant_Source_Temp_C",
+        "Target_Carrier_Concentration_cm3"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "material.Electrical_Properties",
+      "task_families": [
+        "material_characterization"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "material.Sample_Master",
+      "coupled_with": [],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Sample_ID",
+        "Measurement_Temperature_K"
+      ],
+      "schema_path": "contracts/schema/material/Electrical_Properties.schema.json",
+      "extractable_fields": [
+        "Test_Temperature_K",
+        "Magnetic_Field_T",
+        "Carrier_Type",
+        "Carrier_Concentration_active_cm3",
+        "Carrier_Concentration_total_cm3",
+        "Mobility_cm2_Vs",
+        "Resistivity_Ohm_cm",
+        "Minority_Lifetime_us",
+        "Lifetime_Method",
+        "R0A_Ohm_cm2",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Test_Temperature_K",
+        "Carrier_Type",
+        "Carrier_Concentration_active_cm3",
+        "Mobility_cm2_Vs"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Carrier_Type": [
+          "n",
+          "p"
+        ],
+        "Lifetime_Method": [
+          "microwave_PCD",
+          "photoconductive_decay"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Test_Temperature_K",
+        "Carrier_Concentration_active_cm3",
+        "Carrier_Concentration_total_cm3"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "material.Equipment",
+      "task_families": [
+        "material_growth",
+        "material_characterization"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "material.Sample_Master",
+      "coupled_with": [
+        "material.Sample_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Sample_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/material/Equipment.schema.json",
+      "extractable_fields": [
+        "Equipment_Type",
+        "Vendor_Model",
+        "Base_Pressure_Torr",
+        "Source_Cells",
+        "In_Situ_Diagnostics",
+        "Notes"
+      ],
+      "database_required_fields": [],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "In_Situ_Diagnostics": [
+          "RHEED",
+          "ellipsometry",
+          "pyrometer",
+          "none"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Source_Cells"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": "Equipment can support several process records; equipment-to-step linkage needs review."
+    },
+    {
+      "qualified_table": "material.Literature_Meta",
+      "task_families": [
+        "literature_scope"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": null,
+      "coupled_with": [],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "LIT_ID"
+      ],
+      "schema_path": "contracts/schema/material/Literature_Meta.schema.json",
+      "extractable_fields": [
+        "DOI",
+        "Title",
+        "First_Author",
+        "Authors_Full",
+        "Affiliation_First",
+        "Country_First",
+        "Journal_or_Source",
+        "Year",
+        "Volume / Issue / Pages",
+        "Document_Type",
+        "Language",
+        "Funding",
+        "Cited_By",
+        "PDF_Path",
+        "OCR_Status",
+        "Ingest_Date"
+      ],
+      "database_required_fields": [
+        "DOI",
+        "Title",
+        "First_Author",
+        "Year"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Document_Type": [
+          "article",
+          "conf",
+          "thesis",
+          "report",
+          "patent",
+          "review"
+        ],
+        "Language": [
+          "zh",
+          "en",
+          "ru",
+          "fr",
+          "de",
+          "ja"
+        ],
+        "OCR_Status": [
+          "native",
+          "ocr_clean",
+          "ocr_dirty"
+        ]
+      },
+      "unit_sensitive_fields": [],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "material.LPE_Growth",
+      "task_families": [
+        "material_growth"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "material.Sample_Master",
+      "coupled_with": [
+        "material.Sample_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Sample_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/material/LPE_Growth.schema.json",
+      "extractable_fields": [
+        "LPE_Sub_Method",
+        "Solvent_Type",
+        "Melt_Composition_x",
+        "Melt_Mass_g",
+        "Growth_Temp_C",
+        "Cooling_Rate_C_per_min",
+        "Growth_Time_min",
+        "Hg_Overpressure_atm",
+        "Atmosphere",
+        "Saturation_Method",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Growth_Temp_C"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "LPE_Sub_Method": [
+          "slider",
+          "dipping",
+          "tipping",
+          "infinite_melt"
+        ],
+        "Solvent_Type": [
+          "Te-rich",
+          "Hg-rich",
+          "mixed"
+        ],
+        "Atmosphere": [
+          "H2",
+          "N2",
+          "Ar",
+          "vacuum"
+        ],
+        "Saturation_Method": [
+          "stepped",
+          "programmed_cooling",
+          "transient"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Melt_Composition_x",
+        "Growth_Temp_C",
+        "Cooling_Rate_C_per_min",
+        "Growth_Time_min"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": true,
+        "trigger_growth_methods": [
+          "LPE"
+        ],
+        "requires_evidence": true
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "material.MBE_Growth",
+      "task_families": [
+        "material_growth"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "material.Sample_Master",
+      "coupled_with": [
+        "material.Sample_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Sample_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/material/MBE_Growth.schema.json",
+      "extractable_fields": [
+        "Sub_Temp_TC_C",
+        "Sub_Temp_Pyro_C",
+        "Sub_Temp_Calibrated_C",
+        "Temp_Method_Note",
+        "Hg_BEP_Torr",
+        "Hg_Source_Temp_C",
+        "Te_BEP_Torr",
+        "Te_Source_Temp_C",
+        "Cd_BEP_Torr",
+        "Flux_Ratio_Type",
+        "Hg_Te_Flux_Ratio",
+        "Cd_Te_Ratio",
+        "Cd_Te_Ratio_Note",
+        "Growth_Rate_um_per_h_avg",
+        "Growth_Rate_um_per_h_inst",
+        "Rate_Method",
+        "Growth_Time_min",
+        "Chamber_Pressure_Torr",
+        "RHEED_Pattern"
+      ],
+      "database_required_fields": [],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Flux_Ratio_Type": [
+          "BEP_ratio",
+          "rate_ratio"
+        ],
+        "Rate_Method": [
+          "thickness_div_time",
+          "RHEED",
+          "in-situ_ellipsometer"
+        ],
+        "RHEED_Pattern": [
+          "streaky",
+          "spotty",
+          "mixed",
+          "none"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Sub_Temp_TC_C",
+        "Sub_Temp_Pyro_C",
+        "Sub_Temp_Calibrated_C",
+        "Hg_Source_Temp_C",
+        "Te_Source_Temp_C",
+        "Growth_Rate_um_per_h_avg",
+        "Growth_Rate_um_per_h_inst",
+        "Growth_Time_min"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": true,
+        "trigger_growth_methods": [
+          "MBE"
+        ],
+        "requires_evidence": true
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "material.MOCVD_Growth",
+      "task_families": [
+        "material_growth"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "material.Sample_Master",
+      "coupled_with": [
+        "material.Sample_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Sample_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/material/MOCVD_Growth.schema.json",
+      "extractable_fields": [
+        "Reactor_Type",
+        "Hg_Source_Type",
+        "Te_Source",
+        "Cd_Source",
+        "Carrier_Gas",
+        "Reactor_Pressure_Torr",
+        "Growth_Temp_C",
+        "VI_II_Ratio",
+        "Hg_Partial_Pressure_atm",
+        "Source_Flow_Rate",
+        "Growth_Time_min",
+        "IMP_Period_s"
+      ],
+      "database_required_fields": [
+        "Growth_Temp_C"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Reactor_Type": [
+          "horizontal",
+          "vertical",
+          "IMP"
+        ],
+        "Hg_Source_Type": [
+          "elemental",
+          "DMHg"
+        ],
+        "Te_Source": [
+          "DMTe",
+          "DETe",
+          "DiPTe"
+        ],
+        "Cd_Source": [
+          "DMCd",
+          "DECd"
+        ],
+        "Carrier_Gas": [
+          "H2",
+          "N2",
+          "He"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Growth_Temp_C",
+        "Growth_Time_min"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": true,
+        "trigger_growth_methods": [
+          "MOCVD"
+        ],
+        "requires_evidence": true
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "material.Optical_Properties",
+      "task_families": [
+        "material_characterization"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "material.Sample_Master",
+      "coupled_with": [],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Sample_ID",
+        "Measurement_Temperature_K"
+      ],
+      "schema_path": "contracts/schema/material/Optical_Properties.schema.json",
+      "extractable_fields": [
+        "Lambda_Cutoff_um",
+        "Test_Temperature_K",
+        "Cutoff_Definition",
+        "FTIR_Peak_um",
+        "FTIR_Range_um",
+        "PL_Peak_um",
+        "PL_FWHM_meV",
+        "PL_Excitation",
+        "Quantum_Efficiency_pct",
+        "Notes"
+      ],
+      "database_required_fields": [],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Cutoff_Definition": [
+          "50%",
+          "70%",
+          "95%"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Lambda_Cutoff_um",
+        "Test_Temperature_K",
+        "FTIR_Peak_um",
+        "FTIR_Range_um",
+        "PL_Peak_um"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "material.Quality_Tag_Provenance",
+      "task_families": [
+        "workflow_generated"
+      ],
+      "extraction_owner": "workflow",
+      "parent_table": null,
+      "coupled_with": [],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Sample_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/material/Quality_Tag_Provenance.schema.json",
+      "extractable_fields": [
+        "Field_Name",
+        "Source_Page",
+        "Source_Locator",
+        "Raw_Value",
+        "Raw_Unit",
+        "Quality_Level",
+        "Confidence",
+        "Extracted_By",
+        "Extracted_At",
+        "Reviewed_By",
+        "Reviewed_At",
+        "Conflict_Flag",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Field_Name"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Quality_Level": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "unit_sensitive_fields": [],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "material.Sample_Master",
+      "task_families": [
+        "material_growth"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": null,
+      "coupled_with": [
+        "material.Anneal",
+        "material.Bulk_Growth",
+        "material.Doping",
+        "material.Equipment",
+        "material.LPE_Growth",
+        "material.MBE_Growth",
+        "material.MOCVD_Growth",
+        "material.Substrate_Prep"
+      ],
+      "may_run_separately_after_entity_map": false,
+      "split_key": [
+        "LIT_ID",
+        "source_sample_identity"
+      ],
+      "schema_path": "contracts/schema/material/Sample_Master.schema.json",
+      "extractable_fields": [
+        "Sample_Alias",
+        "Growth_Method",
+        "Material_Form",
+        "Substrate_Material",
+        "Substrate_Orientation",
+        "Substrate_Vendor",
+        "Buffer_Material",
+        "Buffer_Thickness_um",
+        "Total_Thickness_um",
+        "Layer_Thickness_um",
+        "Composition_x",
+        "x_Method",
+        "x_Wavelength_um",
+        "x_Uncertainty",
+        "x_Position",
+        "Annealed",
+        "Doped",
+        "Free_Text_Summary",
+        "Notes"
+      ],
+      "database_required_fields": [
+        "Growth_Method",
+        "Substrate_Material",
+        "Substrate_Orientation",
+        "Composition_x",
+        "x_Method"
+      ],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Growth_Method": [
+          "MBE",
+          "LPE",
+          "MOCVD",
+          "ISOVPE",
+          "HWE",
+          "Bridgman",
+          "THM",
+          "SSR",
+          "Zone_Melting"
+        ],
+        "Material_Form": [
+          "epi-layer",
+          "bulk",
+          "wafer-as-substrate"
+        ],
+        "Substrate_Material": [
+          "CdZnTe",
+          "CdTe",
+          "GaAs",
+          "Si",
+          "Ge",
+          "GaSb",
+          "sapphire"
+        ],
+        "Buffer_Material": [
+          "CdTe",
+          "ZnTe",
+          "none"
+        ],
+        "x_Method": [
+          "FTIR",
+          "PL",
+          "SIMS",
+          "EDS",
+          "XRD",
+          "calc"
+        ],
+        "x_Position": [
+          "surface",
+          "mid",
+          "interface",
+          "average"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Buffer_Thickness_um",
+        "Total_Thickness_um",
+        "Layer_Thickness_um",
+        "x_Wavelength_um"
+      ],
+      "field_semantics": {
+        "Composition_x": "Cd摩尔分数。若原文为显式Hg_aCd_bTe化学式，x是Cd系数b；不得误取Hg系数a。仅允许直接数值化学式或明确报告的x。",
+        "Layer_Thickness_um": "所代表样品的单个材料层厚度；HgCdTe外延层可存此字段。缓冲层厚度用Buffer_Thickness_um；整体/总厚度用Total_Thickness_um。",
+        "Total_Thickness_um": "仅整体/总厚度或晶锭厚度；明确命名的active/absorber/cap/buffer/epilayer单层厚度用Layer_Thickness_um或相应层字段。"
+      },
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "material.Substrate_Prep",
+      "task_families": [
+        "material_growth"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "material.Sample_Master",
+      "coupled_with": [
+        "material.Sample_Master"
+      ],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Sample_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/material/Substrate_Prep.schema.json",
+      "extractable_fields": [
+        "Chemical_Cleaning_Sequence",
+        "BrMeOH_Concentration_pct",
+        "Etch_Time_s",
+        "Mounting_Method",
+        "Deox_Temp_C",
+        "Deox_Time_min",
+        "Notes"
+      ],
+      "database_required_fields": [],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "Mounting_Method": [
+          "In-bonded",
+          "Mo-block",
+          "free-standing"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "Chemical_Cleaning_Sequence",
+        "BrMeOH_Concentration_pct",
+        "Deox_Temp_C",
+        "Deox_Time_min"
+      ],
+      "field_semantics": {},
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    },
+    {
+      "qualified_table": "material.Surface_Morphology",
+      "task_families": [
+        "material_characterization"
+      ],
+      "extraction_owner": "llm_candidate",
+      "parent_table": "material.Sample_Master",
+      "coupled_with": [],
+      "may_run_separately_after_entity_map": true,
+      "split_key": [
+        "Sample_ID",
+        "distinct_source_record_or_condition"
+      ],
+      "schema_path": "contracts/schema/material/Surface_Morphology.schema.json",
+      "extractable_fields": [
+        "AFM_Area_um2",
+        "RMS_Roughness_nm",
+        "Hillock_Density_cm2",
+        "Microvoid_Density_cm2",
+        "EPD_cm2",
+        "EPD_Etchant",
+        "Dislocation_Density_TEM_cm2",
+        "XRD_Reflection",
+        "XRD_Geometry",
+        "XRD_FWHM_arcsec",
+        "Notes"
+      ],
+      "database_required_fields": [],
+      "candidate_policy": "Missing database-required fields are allowed during candidate extraction and block only final publication.",
+      "cv_fields": {
+        "XRD_Geometry": [
+          "symmetric",
+          "asymmetric",
+          "GIXRD"
+        ]
+      },
+      "unit_sensitive_fields": [
+        "AFM_Area_um2",
+        "RMS_Roughness_nm"
+      ],
+      "field_semantics": {
+        "EPD_cm2": "腐蚀坑面密度，物理单位为cm^-2（每平方厘米）；不得按面积cm^2解释。"
+      },
+      "sparse_applicability": {
+        "allowed": false,
+        "trigger_growth_methods": [],
+        "requires_evidence": false
+      },
+      "human_review_note": null
+    }
+  ],
+  "enum_missingness_policy": {
+    "candidate_stage": "Omit missing Claims; never generate NA.",
+    "review_projection": "Materialize NA only after field-level applicability/source-completeness review.",
+    "pending": "Keep source_incomplete, unreadable, and pending_review empty.",
+    "explicit_unknown": "Retain a source-backed new term verbatim in its target field and flag it for vocabulary review; do not force it to NA or a fallback category."
+  }
+}

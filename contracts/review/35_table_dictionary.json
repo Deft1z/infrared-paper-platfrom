@@ -1,0 +1,4768 @@
+{
+  "title": "碲镉汞材料与红外探测器文献数据抽取规范",
+  "scope": "抽取 HgCdTe（碲镉汞）材料的生长、处理、表征，以及以其为有源材料的红外探测器制备与测试数据。原文须至少支持一项属于目标表的事实。论文可以只涉及材料或只涉及器件。纯计算预测、背景介绍和引用他人结果不作为本研究的实测记录。作者基于本次实验计算并报告的物理量标明来源。",
+  "conventions": {
+    "论文与对象": "一篇文献使用同一 LIT_ID。对可区分的实验样品和器件分别建立 Sample_ID、Device_ID。系统产生的标识只负责引用；另存作者的原称。只有同一性有依据时才合并别名。同一论文、相同组分或出现顺序均不足以建立材料与器件的关系。",
+    "记录的边界": "主表按文献、样品或器件建行；工艺表按工序、阶段或层建行；测量表按对象、方法和一组实际条件建行。同一次测量的多个指标可同列于一行。不同温度、偏压、波长、照明、层位、曲线或统计对象若对应不同结果，则按原文配对后拆行。只给整体范围或组统计时保留整体范围或组统计；不可展开为逐点、逐像元实测值。",
+    "建行的最低依据": "主表须有实际对象及可回查的身份依据。子表须有父对象和至少一个有证据的工序、材料属性或结果。原文只给上限或范围也可建行，用字段证据保存边界。只有父键、没有实验事实时不建行。实验字段按原文填报；缺少测试条件仍可保存有依据的事实。遇到数值明确而器件不明，先保存待定位证据。",
+    "数值和缺失": "同一对象同一物理量只报双侧有限范围时，单位统一后在业务数值列写入两端的算术中点，字段证据保存上下界、原文和 range_midpoint 标记。作者另报代表值时优先存原报值及其统计口径。单侧界仅存边界；中心值 ± 误差分别存储。扫描覆盖、坐标轴跨度和两次独立测量按各自含义建行。未报值留空。",
+    "证据与冲突": "每条科学取值和跨对象关系都应有可回查的出处。同一字段可有多条证据，数值与条件可引用不同段落或子图。先检查单位、统计口径、实验阶段和对象；确属同一事实的冲突须保留各候选及出处，未能判定时主值留空。正式勘误明确修订时采用修订值并保留原出处。",
+    "术语与单位": "保留作者原词，在同义关系明确时登记规范写法。术语例表可扩展。工艺温度和测量温度、绝对值和归一化值、单层厚度和总厚度分别记录。数据库接受可复核的单位换算和明确标记的区间中点。与原文不同的统计口径或物理量须有独立依据。只有原文明确为零或明确否定时才将实测值或布尔值写为 0 或 false。",
+    "两个分域的衔接": "使用 material. 和 device. 区分同名表。两套文献表是同一书目在两个分域的入口，按 LIT_ID 合并。两套设备表分别描述材料工艺所用设备和器件加工／测试所用设备；字段证据按目标表所属分域存放。跨域路径为器件主表的 Sample_ID 指向材料样品主表，可一片对应多个器件。多个起始片的逐项对应见器件来料表。"
+  },
+  "numeric_range_policy": {
+    "applies_to": "同一对象及物理量的一项原报双侧有限范围；群组范围只归属于该群组。",
+    "representative": "(lower + upper) / 2 after unit normalization",
+    "target": "目标业务数值列。整数列无法无损容纳非整数中点时，由相应证据行的 Representative_Value 承接。",
+    "provenance": [
+      "Raw_Value",
+      "Raw_Unit",
+      "Lower_Value",
+      "Upper_Value",
+      "Normalized_Unit",
+      "Value_Qualifier",
+      "Scalar_Method"
+    ],
+    "marker": {
+      "Value_Qualifier": "range",
+      "Scalar_Method": "range_midpoint"
+    },
+    "precedence": "若另有作者报告的均值、中位数或中心值，按原口径优先入对应列。",
+    "other_cases": {
+      "同一观测只报范围": "厚度 10–20 μm → 厚度列 15 μm。证据记 Lower_Value=10、Upper_Value=20、Normalized_Unit=μm、Value_Qualifier=range、Scalar_Method=range_midpoint，原值照录。组的范围只归该组。",
+      "原报统计量或单边界": "均值 13 μm、范围 10–20 μm → 主列 13，注明均值，端点仍保留。15 ± 2 μm → 主列 15，误差两侧各 2。仅报 <20 μm → 主列空，Upper_Value=20、Value_Qualifier=lt。",
+      "范围指向的对象": "若两次偏压 10、20 mV 各自对应一个结果，则分别建行。仅说明仪器扫描 10–20 mV 时存扫描区间。若原文指同一次观测的工作偏压范围 10–20 mV，可存代表偏压 0.015 V，证据保留 0.010–0.020 V。"
+    }
+  },
+  "tables": [
+    {
+      "code": "M01",
+      "name": "material.Literature_Meta",
+      "title": "文献著录",
+      "grain": "一篇来源文献一行。正文及随文补充材料共用编号。",
+      "relationship": "两域共用 LIT_ID；同一论文只维护一套书目信息。",
+      "primary_key": "LIT_ID",
+      "fields": [
+        {
+          "name": "LIT_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统为一篇文献分配的稳定编号。材料和器件共用，可与 DOI 不同。"
+        },
+        {
+          "name": "DOI",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "出版物实际 DOI。无 DOI 时留空，仍可使用文献编号。"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "文献原题。缺 DOI 时可结合作者、年份和来源核对文献身份。"
+        },
+        {
+          "name": "Authors_Full",
+          "type": "array",
+          "unit": null,
+          "display_type": "文本列表",
+          "required": false,
+          "definition": "按署名顺序保存可见的作者姓名或团体名；名单不完整时保留可见部分。",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "Journal_or_Source",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "期刊、会议、学位授予单位或技术报告的发布机构。"
+        },
+        {
+          "name": "Year",
+          "type": "integer",
+          "unit": "年",
+          "display_type": "整数／年",
+          "required": false,
+          "definition": "正式出版年份；年份来源有差异时保留对应出处。"
+        },
+        {
+          "name": "Document_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别",
+          "required": false,
+          "definition": "原始研究论文、会议论文、学位论文、报告等，依据出版信息填写。"
+        },
+        {
+          "name": "Volume",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "来源卷号，可含字母。"
+        },
+        {
+          "name": "Issue",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "来源期号或增刊号。"
+        },
+        {
+          "name": "Pages",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "页码范围或出版物文章编号，保留出版方写法。"
+        }
+      ]
+    },
+    {
+      "code": "M02",
+      "name": "material.Sample_Master",
+      "title": "材料样品与材料层",
+      "grain": "作者可以区分的一件样品、晶锭或切片一行。多层结构中，能单独归属组分、厚度或工艺的层另设子记录。批量平均值保留为原文所指组，不复制给各成员。",
+      "relationship": "LIT_ID → Literature_Meta；Parent_Sample_ID → 本表，关联所属结构、晶锭或外延片。按样品数量统计时与层、组区分。",
+      "primary_key": "Sample_ID",
+      "fields": [
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "材料对象唯一编号；保留已有编号，独立外延层也用此编号关联子表。"
+        },
+        {
+          "name": "LIT_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "该对象出现的来源文献编号。",
+          "references": "material.Literature_Meta.LIT_ID"
+        },
+        {
+          "name": "Sample_Alias",
+          "type": "array",
+          "unit": null,
+          "display_type": "文本列表",
+          "required": false,
+          "definition": "原文样品代号或名称；同一文献内根据上下文消歧。",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "Parent_Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "可空外键",
+          "required": false,
+          "definition": "仅在归属明确时指向所属样品、晶锭或外延结构。共同使用某种衬底材料不足以建立父子关系。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Object_Kind",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别",
+          "required": false,
+          "definition": "标明该行描述独立样品、晶锭、切片、层或原文样品组，避免重复计数。"
+        },
+        {
+          "name": "Layer_Name",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "子记录所指层的原文名称或功能，如吸收层、势垒层、缓冲层；没有名称时保留可定位的层序。"
+        },
+        {
+          "name": "Growth_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别",
+          "required": false,
+          "definition": "该对象实际采用的 MBE、LPE、MOCVD/MOVPE、ISOVPE、HWE、Bridgman、THM、SSR 或其他作者明示方法。"
+        },
+        {
+          "name": "Material_Form",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别",
+          "required": false,
+          "definition": "外延层、体晶、用作衬底的片材等材料形态。"
+        },
+        {
+          "name": "Substrate_Material",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本或类别",
+          "required": false,
+          "definition": "原文指出的衬底材质与合金名称；缓冲层材料单独记录。"
+        },
+        {
+          "name": "Substrate_Orientation",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "完整晶面、极性和原报偏角、方向，如 (211)B；不得补齐缺失指数。"
+        },
+        {
+          "name": "Substrate_Vendor",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "衬底厂家或实际供应来源，以文中明确归属为限。"
+        },
+        {
+          "name": "Buffer_Material",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本或类别",
+          "required": false,
+          "definition": "适用于这一对象的缓冲层材料；只有作者明确无缓冲层时填写无，多缓冲层按子记录区分。"
+        },
+        {
+          "name": "Buffer_Thickness_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "只报母结构的缓冲层厚度时填写；已建缓冲层子记录时由子记录的 Layer_Thickness_um 提供。"
+        },
+        {
+          "name": "Total_Thickness_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "所指样品、整段外延结构或晶锭的总厚度。明确厚度范围属于哪个对象。"
+        },
+        {
+          "name": "Layer_Thickness_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "一个明确材料层的厚度，写入对应层记录；整片厚度与缓冲层专用字段分别保存。"
+        },
+        {
+          "name": "Composition_x",
+          "type": "number",
+          "unit": "无量纲",
+          "display_type": "数值，无量纲",
+          "required": false,
+          "definition": "Hg₁₋ₓCdₓTe 固相的 Cd 摩尔分数。仅登记作者明确给出的本对象代表值；剖面点进入 Composition_Profile。"
+        },
+        {
+          "name": "Composition_Basis",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "作者区分的名义、设计、实测或作者计算组成；依据未交代时留空。"
+        },
+        {
+          "name": "x_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "作者取得该 x 的方法，如 FTIR、PL、SIMS、EDS、XRD、作者计算。"
+        },
+        {
+          "name": "x_Wavelength_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "作者用于求得该组分的波长；按原说明区分吸收边、截止波长和 PL 峰。"
+        },
+        {
+          "name": "x_Position",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本或类别",
+          "required": false,
+          "definition": "代表表面、界面、层内或原文平均的位置。多个点及不同方法转入组分分布表。"
+        },
+        {
+          "name": "Annealed",
+          "type": "boolean",
+          "unit": null,
+          "display_type": "可空布尔",
+          "required": false,
+          "definition": "原文明示的对象级处理状态。存在详述时从相应工艺记录读取肯定状态；没有工序记录时保持未知。仅有某次测量状态不外推至整个对象。"
+        },
+        {
+          "name": "Doped",
+          "type": "boolean",
+          "unit": null,
+          "display_type": "可空布尔",
+          "required": false,
+          "definition": "原文明示的对象级掺杂状态。详细参数归入掺杂表；原文未交代时留空，不能据导电类型判定。"
+        }
+      ]
+    },
+    {
+      "code": "M03",
+      "name": "material.MBE_Growth",
+      "title": "分子束外延",
+      "grain": "同一样品或层的一段可区分的 MBE 生长过程一行。改变生长阶段、目标层或条件时拆行；同阶段的多种温度读数可以并列。",
+      "relationship": "按 Sample_ID 关联样品/层；设备本底压强见 Equipment。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "本表一条记录的行标识，由系统分配，供证据定位和跨表引用。"
+        },
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "指向 Sample_Master 中相应的样品或明确分辨的材料层。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Stage_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "原文的生长阶段、层或轮次，用于区分多段生长。"
+        },
+        {
+          "name": "Sub_Temp_TC_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "明确由热电偶读出的衬底温度。"
+        },
+        {
+          "name": "Sub_Temp_Pyro_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "明确由高温计或红外测温获得的衬底温度。"
+        },
+        {
+          "name": "Sub_Temp_Calibrated_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "作者明确报告经校准的衬底温度。"
+        },
+        {
+          "name": "Sub_Temp_Unspecified_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "对象确为衬底、但未交代测温方式的温度；不默认赋给热电偶。"
+        },
+        {
+          "name": "Temp_Method_Note",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "原文的温度校准方法、测温位置、设定值与实测值差异。"
+        },
+        {
+          "name": "Hg_BEP_Torr",
+          "type": "number",
+          "unit": "Torr",
+          "display_type": "数值，Torr",
+          "required": false,
+          "definition": "Hg 源束流等效压强；与生长室总压区分。"
+        },
+        {
+          "name": "Hg_Source_Temp_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "Hg 源炉温度；源温和 BEP 不相互推算。"
+        },
+        {
+          "name": "Beam_Source_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "记录作者对 Te、CdTe 等实际束源或等效束流的定义。独立束源与化合物束源须区分。"
+        },
+        {
+          "name": "Te_BEP_Torr",
+          "type": "number",
+          "unit": "Torr",
+          "display_type": "数值，Torr",
+          "required": false,
+          "definition": "作者明确归于 Te 或 Te 等效束的 BEP，按 Beam_Source_Label 记录定义；仅报 CdTe 束压时用 CdTe_BEP_Torr。"
+        },
+        {
+          "name": "CdTe_BEP_Torr",
+          "type": "number",
+          "unit": "Torr",
+          "display_type": "数值，Torr",
+          "required": false,
+          "definition": "作者明确报告 CdTe 化合物束源的 BEP。"
+        },
+        {
+          "name": "Te_Source_Temp_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "Te 束源温度。"
+        },
+        {
+          "name": "Cd_BEP_Torr",
+          "type": "number",
+          "unit": "Torr",
+          "display_type": "数值，Torr",
+          "required": false,
+          "definition": "独立 Cd 束源的束流等效压强。"
+        },
+        {
+          "name": "Flux_Ratio_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "Hg/Te 的比值口径，如 BEP 比、到达通量比或生长速率比。"
+        },
+        {
+          "name": "Hg_Te_Flux_Ratio",
+          "type": "number",
+          "unit": "无量纲",
+          "display_type": "数值，无量纲",
+          "required": false,
+          "definition": "仅记录分子为 Hg、分母为 Te 的比值；结合 Flux_Ratio_Type 区分实际通量与等效压强。"
+        },
+        {
+          "name": "Cd_Te_Ratio",
+          "type": "number",
+          "unit": "无量纲",
+          "display_type": "数值，无量纲",
+          "required": false,
+          "definition": "仅记录明示的 Cd/Te 比。比值的物理口径、分子和分母须有出处。"
+        },
+        {
+          "name": "Cd_Te_Ratio_Note",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "Cd 相关比值的分子、分母、BEP／粒子通量／生长速率等原文口径。仅给出含混记号时保留原式。"
+        },
+        {
+          "name": "Growth_Rate_um_per_h_avg",
+          "type": "number",
+          "unit": "μm/h",
+          "display_type": "数值，μm/h",
+          "required": false,
+          "definition": "报告的平均生长速率。ML/s 仅在单层厚度已知时换算。"
+        },
+        {
+          "name": "Growth_Rate_um_per_h_inst",
+          "type": "number",
+          "unit": "μm/h",
+          "display_type": "数值，μm/h",
+          "required": false,
+          "definition": "报告的瞬时生长速率，例如由 RHEED 振荡获得。"
+        },
+        {
+          "name": "Rate_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "原文用于获得速率的方法，例如厚度除时间、RHEED 或原位椭偏。"
+        },
+        {
+          "name": "Growth_Time_min",
+          "type": "number",
+          "unit": "min",
+          "display_type": "数值，min",
+          "required": false,
+          "definition": "本阶段持续生长的时间。"
+        },
+        {
+          "name": "Chamber_Pressure_Torr",
+          "type": "number",
+          "unit": "Torr",
+          "display_type": "数值，Torr",
+          "required": false,
+          "definition": "有束流、生长期间的室压，与本底压强区分。"
+        },
+        {
+          "name": "RHEED_Pattern",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "观察到的 RHEED 图样，如条纹、斑点或混合。未提到 RHEED 时留空。"
+        },
+        {
+          "name": "CdTe_HgTe_Ratio",
+          "type": "number",
+          "unit": "无量纲",
+          "display_type": "数值，无量纲",
+          "required": false,
+          "definition": "仅记录明示的 CdTe/HgTe 比，如生长速率比。保留物理口径，不与 Cd/Te 混合。"
+        }
+      ]
+    },
+    {
+      "code": "M04",
+      "name": "material.LPE_Growth",
+      "title": "液相外延",
+      "grain": "一个样品或层的一次液相生长阶段一行。不同熔体、层或阶段分别记录。",
+      "relationship": "Sample_ID → Sample_Master；固体材料组成和熔体 Cd 比例分别保存。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "本表一条记录的行标识，由系统分配，供证据定位和跨表引用。"
+        },
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "指向 Sample_Master 中相应的样品或明确分辨的材料层。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Stage_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "该次接触、生长阶段或层序的原文标识。"
+        },
+        {
+          "name": "LPE_Sub_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "滑舟、浸渍、倾倒等实际操作方式；有多个特征时保留作者说法。"
+        },
+        {
+          "name": "Solvent_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "Te 富、Hg 富或其他明确溶剂体系。"
+        },
+        {
+          "name": "Melt_Composition_x",
+          "type": "number",
+          "unit": "无量纲",
+          "display_type": "数值，无量纲",
+          "required": false,
+          "definition": "熔体中作者定义的 Cd 分数；原文基准须可确定。"
+        },
+        {
+          "name": "Melt_Composition_Basis",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "描述熔体中比例的分母、组分及计量基准，如元素摩尔分数或溶质配比。"
+        },
+        {
+          "name": "Melt_Mass_g",
+          "type": "number",
+          "unit": "g",
+          "display_type": "数值，g",
+          "required": false,
+          "definition": "用于本次生长的熔体质量。"
+        },
+        {
+          "name": "Growth_Temp_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "本次外延的生长温度。起止温度以范围或阶段标记保留。"
+        },
+        {
+          "name": "Cooling_Rate_C_per_min",
+          "type": "number",
+          "unit": "°C/min",
+          "display_type": "数值，°C/min",
+          "required": false,
+          "definition": "所述降温程序的速率，按阶段归属。"
+        },
+        {
+          "name": "Growth_Time_min",
+          "type": "number",
+          "unit": "min",
+          "display_type": "数值，min",
+          "required": false,
+          "definition": "实际生长或明确的熔体接触持续时间，注明时间所指步骤。"
+        },
+        {
+          "name": "Hg_Overpressure_atm",
+          "type": "number",
+          "unit": "atm",
+          "display_type": "数值，atm",
+          "required": false,
+          "definition": "生长期间 Hg 蒸气分压或作者所称 Hg 过压，保留压强定义。"
+        },
+        {
+          "name": "Atmosphere",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "生长气氛，如氢气、惰性气体或真空。"
+        },
+        {
+          "name": "Saturation_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "饱和或过冷控制程序，如阶梯降温、程序降温、瞬态法。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "M05",
+      "name": "material.MOCVD_Growth",
+      "title": "金属有机化学气相沉积",
+      "grain": "一次沉积阶段或有不同工艺设置的一层一行。同一重复程序仅报告周期数时保留一条程序记录。",
+      "relationship": "Sample_ID → Sample_Master；设备型号见 Equipment。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "本表一条记录的行标识，由系统分配，供证据定位和跨表引用。"
+        },
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "指向 Sample_Master 中相应的样品或明确分辨的材料层。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Stage_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "原文层名、阶段或整个周期程序标识。"
+        },
+        {
+          "name": "Reactor_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "反应器几何或结构，如水平式、立式。"
+        },
+        {
+          "name": "Deposition_Mode",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "沉积方式，如 IMP 互扩散多层工艺；仅报告反应器几何时留空。"
+        },
+        {
+          "name": "Hg_Source_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "汞源或含汞前驱体，如元素汞、DMHg。"
+        },
+        {
+          "name": "Te_Source",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "含 Te 前驱体的原文名称或缩写。"
+        },
+        {
+          "name": "Cd_Source",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "含 Cd 前驱体的原文名称或缩写。"
+        },
+        {
+          "name": "Carrier_Gas",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "载气及原文说明的混合组分。"
+        },
+        {
+          "name": "Reactor_Pressure_Torr",
+          "type": "number",
+          "unit": "Torr",
+          "display_type": "数值，Torr",
+          "required": false,
+          "definition": "本阶段反应室总压。"
+        },
+        {
+          "name": "Growth_Temp_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "作者给出的沉积温度；不以源炉温代替。"
+        },
+        {
+          "name": "VI_II_Ratio",
+          "type": "number",
+          "unit": "无量纲",
+          "display_type": "数值，无量纲",
+          "required": false,
+          "definition": "原文明示 VI/II 族摩尔供给比。其他分子分母的比值不能混入。"
+        },
+        {
+          "name": "Other_Feed_Ratio",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "其他原报进料比及分子、分母、数值与计量基准。"
+        },
+        {
+          "name": "Hg_Partial_Pressure_atm",
+          "type": "number",
+          "unit": "atm",
+          "display_type": "数值，atm",
+          "required": false,
+          "definition": "汞分压，区别于反应室总压。"
+        },
+        {
+          "name": "Source_Flow_Rate",
+          "type": "array",
+          "unit": null,
+          "display_type": "结构化列表",
+          "required": false,
+          "definition": "逐路保存气源、值、单位及单路／总量口径，项内键为 source、value、unit、basis。不能换算时仅保留原文。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": "string",
+              "value": "number or null",
+              "unit": "string or null",
+              "basis": "string or null"
+            }
+          }
+        },
+        {
+          "name": "Growth_Time_min",
+          "type": "number",
+          "unit": "min",
+          "display_type": "数值，min",
+          "required": false,
+          "definition": "本阶段沉积持续时间。"
+        },
+        {
+          "name": "IMP_Period_s",
+          "type": "number",
+          "unit": "s",
+          "display_type": "数值，s",
+          "required": false,
+          "definition": "IMP 完整周期的持续时间。单步时长不能替代完整周期。"
+        },
+        {
+          "name": "IMP_Cycle_Count",
+          "type": "integer",
+          "unit": "次",
+          "display_type": "整数，次",
+          "required": false,
+          "definition": "仅记录作者给出的完整重复周期数。"
+        }
+      ]
+    },
+    {
+      "code": "M06",
+      "name": "material.Bulk_Growth",
+      "title": "体晶生长与结晶",
+      "grain": "一种材料对象在一套条件下的一段生长、移动或凝固过程一行，不同炉程分别记录。",
+      "relationship": "Sample_ID → Sample_Master；不同切片可通过 Parent_Sample_ID 指向同一晶锭。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "本表一条记录的行标识，由系统分配，供证据定位和跨表引用。"
+        },
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "指向 Sample_Master 中相应的样品或明确分辨的材料层。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Stage_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "阶段、晶锭段或炉程的原文标记。"
+        },
+        {
+          "name": "Bulk_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "如垂直/水平 Bridgman、THM、SSR，保留原文方法和变体。"
+        },
+        {
+          "name": "Charge_Composition",
+          "type": "array",
+          "unit": null,
+          "display_type": "结构化列表",
+          "required": false,
+          "definition": "按原文逐项保存原料、值、单位、组成基准，项内键为 species、value、unit、basis。含量未知时保留原料名。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "species": "string",
+              "value": "number or null",
+              "unit": "string or null",
+              "basis": "string or null"
+            }
+          }
+        },
+        {
+          "name": "Sealed_Ampoule",
+          "type": "boolean",
+          "unit": null,
+          "display_type": "可空布尔",
+          "required": false,
+          "definition": "文献明确说明安瓿密封或开口时填写。"
+        },
+        {
+          "name": "Crucible_Material",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "与该步骤对应的坩埚或容器材质。"
+        },
+        {
+          "name": "Tmax_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "炉程中明确报告的最高温度；单个未注明角色的温度不直接认作峰值。"
+        },
+        {
+          "name": "Translation_Rate_mm_per_h",
+          "type": "number",
+          "unit": "mm/h",
+          "display_type": "数值，mm/h",
+          "required": false,
+          "definition": "晶体或加热区相对移动速率，并保留对象与方向。"
+        },
+        {
+          "name": "Gradient_C_per_cm",
+          "type": "number",
+          "unit": "°C/cm",
+          "display_type": "数值，°C/cm",
+          "required": false,
+          "definition": "原文所指位置或方向的温度梯度。"
+        },
+        {
+          "name": "Total_Time_h",
+          "type": "number",
+          "unit": "h",
+          "display_type": "数值，h",
+          "required": false,
+          "definition": "整次生长或所标明凝固阶段持续时间。"
+        },
+        {
+          "name": "Annealed_Postgrowth",
+          "type": "boolean",
+          "unit": null,
+          "display_type": "可空布尔",
+          "required": false,
+          "definition": "明确报告在生长后退火或未退火时填写，具体条件在 Anneal 中。"
+        },
+        {
+          "name": "Wafer_Cut_Orientation",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "自晶锭切取晶片的晶向或晶面，保存极性与偏角。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "M07",
+      "name": "material.Substrate_Prep",
+      "title": "衬底预处理",
+      "grain": "同一样品一次预处理操作或原文无法拆开的连续流程一行。参数应能定位到相应步骤。",
+      "relationship": "Sample_ID → Sample_Master；仅描述外延前衬底处理。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "本表一条记录的行标识，由系统分配，供证据定位和跨表引用。"
+        },
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "指向 Sample_Master 中相应的样品或明确分辨的材料层。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Step_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "步骤名称、原文顺序或连贯处理流程名称。"
+        },
+        {
+          "name": "Chemical_Cleaning_Sequence",
+          "type": "array",
+          "unit": null,
+          "display_type": "有序文本",
+          "required": false,
+          "definition": "按原文次序记录清洗剂及操作；不能确定顺序时保留原描述。",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "BrMeOH_Concentration_pct",
+          "type": "number",
+          "unit": "%",
+          "display_type": "数值，%",
+          "required": false,
+          "definition": "溴甲醇体系中原文给出的浓度；另存其质量或体积等基准。"
+        },
+        {
+          "name": "Concentration_Basis",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "明示的浓度计量基准，例如体积分数或质量分数。"
+        },
+        {
+          "name": "Etch_Time_s",
+          "type": "number",
+          "unit": "s",
+          "display_type": "数值，s",
+          "required": false,
+          "definition": "与本预处理步骤相符的腐蚀时间。"
+        },
+        {
+          "name": "Mounting_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "衬底实际装片或固定方法。"
+        },
+        {
+          "name": "Deox_Temp_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "脱氧或烘烤温度，与外延生长温度区分。"
+        },
+        {
+          "name": "Deox_Time_min",
+          "type": "number",
+          "unit": "min",
+          "display_type": "数值，min",
+          "required": false,
+          "definition": "本次脱氧处理的持续时间。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "M08",
+      "name": "material.Doping",
+      "title": "掺杂与载流子调控",
+      "grain": "一个样品或层的一种掺杂手段、掺杂源及一组条件一行。多能量注入、分阶段掺杂分别记录；共掺、共处理关系保留在原文标记中。",
+      "relationship": "Sample_ID → Sample_Master；实测电学参数见 Electrical_Properties，材料激活退火另见 Anneal。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "本表一条记录的行标识，由系统分配，供证据定位和跨表引用。"
+        },
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "指向 Sample_Master 中相应的样品或明确分辨的材料层。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Stage_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "步骤、共掺组、层或注入阶段的原文标记。"
+        },
+        {
+          "name": "Doping_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "作者所述目标导电类型、本征或补偿状态；有证据区分目标与实测。"
+        },
+        {
+          "name": "Doping_Stage",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "原位加入、离子注入、扩散或后续处理等。"
+        },
+        {
+          "name": "Dopant",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "给出掺杂元素、源分子或作者明示的缺陷机制；Hg 空位标作缺陷机制，不解释为外加元素。"
+        },
+        {
+          "name": "Dopant_BEP_Torr",
+          "type": "number",
+          "unit": "Torr",
+          "display_type": "数值，Torr",
+          "required": false,
+          "definition": "原位掺杂源的束流等效压强。"
+        },
+        {
+          "name": "Dopant_Source_Temp_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "掺杂源温度。"
+        },
+        {
+          "name": "Implant_Energy_keV",
+          "type": "number",
+          "unit": "keV",
+          "display_type": "数值，keV",
+          "required": false,
+          "definition": "本次离子注入能量。"
+        },
+        {
+          "name": "Implant_Dose_cm2",
+          "type": "number",
+          "unit": "cm⁻²",
+          "display_type": "数值，cm⁻²",
+          "required": false,
+          "definition": "本次注入的单位面积剂量，不填体浓度。"
+        },
+        {
+          "name": "Target_Carrier_Concentration_cm3",
+          "type": "number",
+          "unit": "cm⁻³",
+          "display_type": "数值，cm⁻³",
+          "required": false,
+          "definition": "作者规定的目标载流子浓度，不代替实测值。"
+        },
+        {
+          "name": "Activation_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "研究者采用的激活方式，包括明确未激活的情况。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "M09",
+      "name": "material.Anneal",
+      "title": "材料退火",
+      "grain": "同一材料对象在一个退火序列中的一段温度、时间和气氛条件一行。不同平行方案用不同序列标记。",
+      "relationship": "Sample_ID → Sample_Master；器件制作中的退火由器件域 Anneal_Device 收录。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "本表一条记录的行标识，由系统分配，供证据定位和跨表引用。"
+        },
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "指向 Sample_Master 中相应的样品或明确分辨的材料层。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Sequence_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "标识不同方案或不同热循环；不能根据段落顺序推断工艺先后。"
+        },
+        {
+          "name": "Step",
+          "type": "integer",
+          "unit": "序号",
+          "display_type": "整数，序号",
+          "required": false,
+          "definition": "按原文明示的步骤顺序编号。独立的单次退火可记第一步。"
+        },
+        {
+          "name": "Anneal_Purpose",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "作者指出的目的，如导电类型转换、填补空位或缺陷处理；不从结果倒推。"
+        },
+        {
+          "name": "Temperature_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "该阶段的材料退火温度。"
+        },
+        {
+          "name": "Duration_h",
+          "type": "number",
+          "unit": "h",
+          "display_type": "数值，h",
+          "required": false,
+          "definition": "该阶段报告的退火保温时间。"
+        },
+        {
+          "name": "Ambient",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "退火气氛及原文明示的饱和状态。"
+        },
+        {
+          "name": "Hg_Source_Temp_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "独立 Hg 源的温度，不能替代样品温度。"
+        },
+        {
+          "name": "Ramp_Up_Rate_C_per_min",
+          "type": "number",
+          "unit": "°C/min",
+          "display_type": "数值，°C/min",
+          "required": false,
+          "definition": "本阶段升温速率。"
+        },
+        {
+          "name": "Ramp_Down_Rate_C_per_min",
+          "type": "number",
+          "unit": "°C/min",
+          "display_type": "数值，°C/min",
+          "required": false,
+          "definition": "本阶段降温速率。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "M10",
+      "name": "material.Electrical_Properties",
+      "title": "材料电学测量",
+      "grain": "同一材料对象在同一状态、测试方法及条件下的一次测量或一个曲线点一行。不同温度、磁场、处理状态和独立测量分别记录；不把不同实验的值拼成一组。",
+      "relationship": "Sample_ID → Sample_Master；元素化学浓度见 Characterization_Others。器件结的 R₀A 优先归入器件域电学测试。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "本表一条记录的行标识，由系统分配，供证据定位和跨表引用。"
+        },
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "指向 Sample_Master 中相应的样品或明确分辨的材料层。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Measurement_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "测试、温度系列、曲线或重复测量的原始标识，区分独立实验。"
+        },
+        {
+          "name": "Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "原文的测量方法，如 Hall、四探针、光电导衰减；仅记录对应测量。"
+        },
+        {
+          "name": "Material_State",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "测量时的样品状态，如生长态、指定步骤退火后、特定处理前后。"
+        },
+        {
+          "name": "Test_Temperature_K",
+          "type": "number",
+          "unit": "K",
+          "display_type": "数值，K",
+          "required": false,
+          "definition": "样品测量温度，而非生长或退火温度。未量化的室温保留原词，不指定数值。"
+        },
+        {
+          "name": "Magnetic_Field_T",
+          "type": "number",
+          "unit": "T",
+          "display_type": "数值，T",
+          "required": false,
+          "definition": "对应本次霍尔测量的磁场，不复制到其他方法。"
+        },
+        {
+          "name": "Carrier_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "作者据测量确定的载流子类型，如 n 型、p 型；与掺杂设计区分。"
+        },
+        {
+          "name": "Carrier_Concentration_active_cm3",
+          "type": "number",
+          "unit": "cm⁻³",
+          "display_type": "数值，cm⁻³",
+          "required": false,
+          "definition": "由该电学实验得到的电子或空穴浓度。多载流子模型应保留分量标记。"
+        },
+        {
+          "name": "Mobility_cm2_Vs",
+          "type": "number",
+          "unit": "cm²/(V·s)",
+          "display_type": "数值，cm²/(V·s)",
+          "required": false,
+          "definition": "该测量的迁移率；指明载流子类型及其适用条件。"
+        },
+        {
+          "name": "Resistivity_Ohm_cm",
+          "type": "number",
+          "unit": "Ω·cm",
+          "display_type": "数值，Ω·cm",
+          "required": false,
+          "definition": "材料体电阻率。片电阻或器件电阻分别保留原物理量。"
+        },
+        {
+          "name": "Minority_Lifetime_us",
+          "type": "number",
+          "unit": "μs",
+          "display_type": "数值，μs",
+          "required": false,
+          "definition": "少数载流子寿命；平均、有效或其他口径按原文标明。"
+        },
+        {
+          "name": "Lifetime_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "少子寿命的具体测法；同次其他电学测量的方法另在 Method 记录。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "M11",
+      "name": "material.Optical_Properties",
+      "title": "材料光学测量",
+      "grain": "同一样品在同一光谱方法、温度、激发条件下的一次测量一行。不同谱线、峰、阈值或处理状态分别记录。",
+      "relationship": "Sample_ID → Sample_Master；用于估算 x 的波长可以关联同一证据。器件光电响应与材料光谱分域保存。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "本表一条记录的行标识，由系统分配，供证据定位和跨表引用。"
+        },
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "指向 Sample_Master 中相应的样品或明确分辨的材料层。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Measurement_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "原文标出的光谱、峰别、测量区域或谱线编号。"
+        },
+        {
+          "name": "Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "如 FTIR 透射、吸收、PL；保存实际测试量而非从设备名称推断。"
+        },
+        {
+          "name": "Material_State",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "测量时的样品状态，如生长态或退火后。"
+        },
+        {
+          "name": "Lambda_Cutoff_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "本材料光谱明确给出的截止波长，百分比或判定规则见 Cutoff_Definition。"
+        },
+        {
+          "name": "Test_Temperature_K",
+          "type": "number",
+          "unit": "K",
+          "display_type": "数值，K",
+          "required": false,
+          "definition": "材料进行光学测量时的温度。"
+        },
+        {
+          "name": "Cutoff_Definition",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "按原文记录阈值、参考强度或外推定义；不得默认 50%。"
+        },
+        {
+          "name": "FTIR_Peak_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "作者标识的 FTIR 峰位置，注明测量量及峰别，不能代替截止波长。"
+        },
+        {
+          "name": "FTIR_Range_um",
+          "type": "string",
+          "unit": null,
+          "display_type": "区间，μm",
+          "required": false,
+          "definition": "测量光谱所覆盖的波长区间；与峰位分开。"
+        },
+        {
+          "name": "PL_Peak_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "指定 PL 发射峰的波长；多个峰按 Measurement_Label 拆行。"
+        },
+        {
+          "name": "PL_FWHM_meV",
+          "type": "number",
+          "unit": "meV",
+          "display_type": "数值，meV",
+          "required": false,
+          "definition": "作者给出的 PL 峰能量半高宽。若只有波长半高宽且缺乏转换依据，保留原值与单位。"
+        },
+        {
+          "name": "PL_Excitation",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "原报激发源、波长、功率或功率密度及单位；总功率和功率密度分别标明。"
+        },
+        {
+          "name": "Quantum_Efficiency_pct",
+          "type": "number",
+          "unit": "%",
+          "display_type": "数值，%",
+          "required": false,
+          "definition": "仅填作者明确归属于材料的量子效率或发光量子产率；须注明定义。器件外量子效率由器件域收录。"
+        },
+        {
+          "name": "QE_Definition",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "指出量子效率的对象、内外定义或光致发光量子产率，以及原报告的分数/百分数口径。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "M12",
+      "name": "material.Surface_Morphology",
+      "title": "表面形貌与晶体质量",
+      "grain": "同一样品的一个区域、方法或一次衍射扫描一行。不同 AFM 区域、反射面或扫描类型拆行。",
+      "relationship": "Sample_ID → Sample_Master；保留区分缺陷类型和测量方法所需的原文依据。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "本表一条记录的行标识，由系统分配，供证据定位和跨表引用。"
+        },
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "指向 Sample_Master 中相应的样品或明确分辨的材料层。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Measurement_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "测试区域、扫描、图像或曲线的原始标识。"
+        },
+        {
+          "name": "Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "该项测试采用的 AFM、显微观察、腐蚀坑计数、TEM、XRD 等方法。"
+        },
+        {
+          "name": "Material_State",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "被测表面或材料状态，如处理前后、各表面或层。"
+        },
+        {
+          "name": "AFM_Area_um2",
+          "type": "number",
+          "unit": "μm²",
+          "display_type": "数值，μm²",
+          "required": false,
+          "definition": "原文直接报告的扫描面积，仅给长宽时分别填两轴并保留原始写法。"
+        },
+        {
+          "name": "RMS_Roughness_nm",
+          "type": "number",
+          "unit": "nm",
+          "display_type": "数值，nm",
+          "required": false,
+          "definition": "AFM 或作者明示方法所得均方根粗糙度。Ra 等其他粗糙度指标保留原名另存。"
+        },
+        {
+          "name": "Hillock_Density_cm2",
+          "type": "number",
+          "unit": "cm⁻²",
+          "display_type": "数值，cm⁻²",
+          "required": false,
+          "definition": "作者认定的丘状缺陷面密度。"
+        },
+        {
+          "name": "Microvoid_Density_cm2",
+          "type": "number",
+          "unit": "cm⁻²",
+          "display_type": "数值，cm⁻²",
+          "required": false,
+          "definition": "微孔洞的面密度；体密度不强行换成面密度。"
+        },
+        {
+          "name": "EPD_cm2",
+          "type": "number",
+          "unit": "cm⁻²",
+          "display_type": "数值，cm⁻²",
+          "required": false,
+          "definition": "腐蚀坑面密度，与 TEM 位错密度分别存放。"
+        },
+        {
+          "name": "EPD_Etchant",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "腐蚀坑计数所用腐蚀剂，保留配方或名称。"
+        },
+        {
+          "name": "Dislocation_Density_TEM_cm2",
+          "type": "number",
+          "unit": "cm⁻²",
+          "display_type": "数值，cm⁻²",
+          "required": false,
+          "definition": "作者用透射电子显微镜报告的位错面密度。"
+        },
+        {
+          "name": "XRD_Reflection",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "X 射线衍射反射指数，保存负指数等符号。"
+        },
+        {
+          "name": "XRD_Geometry",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "如对称、非对称、掠入射或作者报告的几何。"
+        },
+        {
+          "name": "XRD_Scan_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "摇摆曲线、耦合扫描等原文扫描方式，用于解释半高宽。"
+        },
+        {
+          "name": "XRD_FWHM_arcsec",
+          "type": "number",
+          "unit": "角秒",
+          "display_type": "数值，角秒",
+          "required": false,
+          "definition": "对应指定反射和扫描方式的衍射峰半高宽。"
+        },
+        {
+          "name": "AFM_Scan_X_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "明确报告的扫描范围第一轴，不由面积反推。"
+        },
+        {
+          "name": "AFM_Scan_Y_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "明确报告的扫描范围第二轴，不默认正方形。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "M13",
+      "name": "material.Composition_Profile",
+      "title": "组分空间分布",
+      "grain": "同一材料、同一条剖面或扫描线上每个报告位置一个观测。不同方法和不同剖面分别编号，不将点列取平均替换原值。",
+      "relationship": "Sample_ID → Sample_Master；空间位置上的 x 与样品代表性组分区分。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "本表一条记录的行标识，由系统分配，供证据定位和跨表引用。"
+        },
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "指向 Sample_Master 中相应的样品或明确分辨的材料层。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Profile_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "区分原文中的不同剖面、曲线、扫描线或系列。"
+        },
+        {
+          "name": "Profile_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "SIMS、PL/FTIR 面扫描、EDS 线扫等实际测法。"
+        },
+        {
+          "name": "Direction",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "深度、横向或原文所述的扫描方向。"
+        },
+        {
+          "name": "Position_Reference",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "坐标原点及方向，例如从表面向内、从界面向外；未知时保留原读数的含义。"
+        },
+        {
+          "name": "Position_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "深度或横向的位置；区间平均须保留区间。"
+        },
+        {
+          "name": "Composition_x",
+          "type": "number",
+          "unit": "无量纲",
+          "display_type": "数值，无量纲",
+          "required": false,
+          "definition": "该位置 Hg₁₋ₓCdₓTe 中的 Cd 摩尔分数。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "M14",
+      "name": "material.Equipment",
+      "title": "材料生长设备",
+      "grain": "同一对象实际使用的一台设备或可区分的设备配置一行；更换设备或配置时拆行。",
+      "relationship": "Sample_ID → Sample_Master；同一篇文献中多台设备的型号或参数不得跨行挪用。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "本表一条记录的行标识，由系统分配，供证据定位和跨表引用。"
+        },
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "指向 Sample_Master 中相应的样品或明确分辨的材料层。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Stage_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "该设备对应的生长阶段或加工程序。"
+        },
+        {
+          "name": "Equipment_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "生长系统类型，如 MBE 系统或区熔炉，以实际用途为准。"
+        },
+        {
+          "name": "Vendor_Model",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "原文厂商及型号，保留可辨识的字母、数字和后缀。"
+        },
+        {
+          "name": "Base_Pressure_Torr",
+          "type": "number",
+          "unit": "Torr",
+          "display_type": "数值，Torr",
+          "required": false,
+          "definition": "设备未开始生长时的本底压强，与工作室压、源分压和 BEP 区分。"
+        },
+        {
+          "name": "Source_Cells",
+          "type": "array",
+          "unit": null,
+          "display_type": "文本列表",
+          "required": false,
+          "definition": "该设备明确装设或本次使用的源炉及其装料。",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "In_Situ_Diagnostics",
+          "type": "array",
+          "unit": null,
+          "display_type": "文本列表",
+          "required": false,
+          "definition": "实际配置或使用的原位测量设备，必要时在原文证据中区分“配置”和“使用”。",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "M15",
+      "name": "material.Characterization_Others",
+      "title": "其他生长参数与材料表征",
+      "grain": "与一个实体、一项方法、一个阶段和一组条件相对应的一项可命名的原文参数或观察一行。不同参数、对象、条件或位置拆行。已设置专表字段的同一事实不在此重复。",
+      "relationship": "Sample_ID → Sample_Master。ISOVPE/HWE 工艺参数在本表以生长参数逐项记录，方法与主表一致；也可记录 SIMS 化学浓度、专表未覆盖的其他材料表征。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "本表一条记录的行标识，由系统分配，供证据定位和跨表引用。"
+        },
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "指向 Sample_Master 中相应的样品或明确分辨的材料层。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Observation_Kind",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别",
+          "required": false,
+          "definition": "生长参数或材料表征，明确区分工艺设定和测量结果。"
+        },
+        {
+          "name": "Stage_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "工艺阶段、测量、区域或曲线标识；用于把同一工艺的多条参数重新组成一组。"
+        },
+        {
+          "name": "Technique",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别或文本",
+          "required": false,
+          "definition": "生长参数填实际方法名，如 ISOVPE、HWE。表征填实际测法，如 SIMS、XPS、AES、TEM、XRD、ICP-MS；未交代时保留未知。"
+        },
+        {
+          "name": "Parameter",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "具体量名及所属对象，如源温、衬底温度、源衬间距、样品中 In 的化学浓度。"
+        },
+        {
+          "name": "Value",
+          "type": "number",
+          "unit": null,
+          "display_type": "数值",
+          "required": false,
+          "definition": "作者报告的数值，根据原单位和所指参数解释。范围、上下限按通用证据规则表达。"
+        },
+        {
+          "name": "Value_Text",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "原文定性结果或无法安全归一化的值；例如观察到的表面结构。不得将其改写为数值。"
+        },
+        {
+          "name": "Unit",
+          "type": "string",
+          "unit": null,
+          "display_type": "单位",
+          "required": false,
+          "definition": "数值所用单位；无量纲时注明，无依据时不猜测。"
+        },
+        {
+          "name": "Test_Conditions",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "生长或表征条件，如气氛、气压、测温位置、深度、测量区域和材料状态。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "M16",
+      "name": "material.Quality_Tag_Provenance",
+      "title": "字段证据",
+      "grain": "一个目标字段的一处证据。同一字段有互补出处或冲突值时分别建行。",
+      "relationship": "按 Target_Table、Target_Record_ID 和 Field_Name 定位事实。仅未建成目标行的待辨证据可暂缺目标行标识；此类证据不计入事实结果。",
+      "primary_key": "Evidence_ID",
+      "fields": [
+        {
+          "name": "Evidence_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统分配的证据行编号。同一处原文支撑不同字段时可分别引用。"
+        },
+        {
+          "name": "LIT_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "提供证据的文献编号。补充材料使用所属论文编号。",
+          "references": "material.Literature_Meta.LIT_ID"
+        },
+        {
+          "name": "Target_Table",
+          "type": "string",
+          "unit": null,
+          "display_type": "表标识",
+          "required": true,
+          "definition": "域与表名，例如 device.Performance_Spectral。"
+        },
+        {
+          "name": "Target_Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "记录引用",
+          "required": false,
+          "definition": "目标行标识。文献、样品、器件主表分别用其主键，事实子表用 Record_ID。归属尚不能确定且目标行未建成时可空。"
+        },
+        {
+          "name": "Field_Name",
+          "type": "string",
+          "unit": null,
+          "display_type": "字段标识",
+          "required": true,
+          "definition": "目标表中的英文列名。某器件来自某样品的归属证据指向 Device_Master 的 Sample_ID。"
+        },
+        {
+          "name": "Source_Page",
+          "type": "integer",
+          "unit": "页",
+          "display_type": "整数／页",
+          "required": false,
+          "definition": "源文件的物理页码，从 1 开始；HTML 无页码时用段落、表格或图号定位。"
+        },
+        {
+          "name": "Source_Locator",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": true,
+          "definition": "能复查该值的最小位置。标明正文或补充材料，再写段落、表行列、子图、图例或曲线。"
+        },
+        {
+          "name": "Source_Excerpt",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "支持取值或归属的短句、表项、图例文字或读点说明，保留必要上下文。"
+        },
+        {
+          "name": "Raw_Value",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "原文值或原文短语，保留符号、范围、精度和原有写法。"
+        },
+        {
+          "name": "Raw_Unit",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "原文单位，按原写法保存；原文无单位时留空。"
+        },
+        {
+          "name": "Value_Qualifier",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别",
+          "required": false,
+          "definition": "exact、approx、range、lt、le、gt、ge、text，分别表示原报点值、近似、区间、严格或含等号的上下界、文字结果。"
+        },
+        {
+          "name": "Scalar_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别",
+          "required": false,
+          "definition": "source_point 为取自原文的中心值或点值，range_midpoint 为两端点的算术中点，no_point 为只有边界而无可写代表值。与 Value_Source 分别记录，保留原始证据的来源。"
+        },
+        {
+          "name": "Representative_Value",
+          "type": "number",
+          "unit": null,
+          "display_type": "数值",
+          "required": false,
+          "definition": "目标科学列可以存小数时直接写入该列。本证据列仅承接整数列无法无损存储的非整数区间中点，单位同 Normalized_Unit。"
+        },
+        {
+          "name": "Lower_Value",
+          "type": "number",
+          "unit": null,
+          "display_type": "数值",
+          "required": false,
+          "definition": "区间下端或下界；gt、ge 填此列。用 Normalized_Unit 定义单位。"
+        },
+        {
+          "name": "Upper_Value",
+          "type": "number",
+          "unit": null,
+          "display_type": "数值",
+          "required": false,
+          "definition": "区间上端或上界；lt、le 填此列。用 Normalized_Unit 定义单位。"
+        },
+        {
+          "name": "Uncertainty_Minus",
+          "type": "number",
+          "unit": null,
+          "display_type": "数值",
+          "required": false,
+          "definition": "原报负向误差的绝对量；对称 ± 的两侧填同一数值。"
+        },
+        {
+          "name": "Uncertainty_Plus",
+          "type": "number",
+          "unit": null,
+          "display_type": "数值",
+          "required": false,
+          "definition": "原报正向误差的绝对量；可只报一侧。"
+        },
+        {
+          "name": "Uncertainty_Kind",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "按原文记标准差、标准误、置信区间及其水平等；仅有 ± 时不指定统计含义。"
+        },
+        {
+          "name": "Normalized_Unit",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "上下界及误差采用的单位，通常与目标列一致；无量纲量用 1，不能确认转换时仅保留原文。"
+        },
+        {
+          "name": "Value_Source",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别",
+          "required": false,
+          "definition": "reported 为作者报告值，figure_read 为本次图上读点，author_derived 为文中明确给出的计算结果。"
+        },
+        {
+          "name": "Evidence_State",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别",
+          "required": true,
+          "definition": "supported 为有依据，conflict 为同一事实的候选值相互矛盾，unresolved_owner 为未确认归属，unreadable 为无法可靠判读。"
+        }
+      ]
+    },
+    {
+      "code": "D01",
+      "name": "device.Literature_Meta",
+      "title": "文献元数据",
+      "grain": "一篇来源文献一行。正文及随文补充材料共用编号。",
+      "relationship": "两域共用 LIT_ID；同一论文只维护一套书目信息。",
+      "primary_key": "LIT_ID",
+      "fields": [
+        {
+          "name": "LIT_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统为一篇文献分配的稳定编号。材料和器件共用，可与 DOI 不同。"
+        },
+        {
+          "name": "DOI",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "出版物实际 DOI。无 DOI 时留空，仍可使用文献编号。"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "文献原题。缺 DOI 时可结合作者、年份和来源核对文献身份。"
+        },
+        {
+          "name": "Authors_Full",
+          "type": "array",
+          "unit": null,
+          "display_type": "文本列表",
+          "required": false,
+          "definition": "按署名顺序保存可见的作者姓名或团体名；名单不完整时保留可见部分。",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "Journal_or_Source",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "期刊、会议、学位授予单位或技术报告的发布机构。"
+        },
+        {
+          "name": "Year",
+          "type": "integer",
+          "unit": "年",
+          "display_type": "整数／年",
+          "required": false,
+          "definition": "正式出版年份；年份来源有差异时保留对应出处。"
+        },
+        {
+          "name": "Document_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别",
+          "required": false,
+          "definition": "原始研究论文、会议论文、学位论文、报告等，依据出版信息填写。"
+        },
+        {
+          "name": "Volume",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "来源卷号，可含字母。"
+        },
+        {
+          "name": "Issue",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "来源期号或增刊号。"
+        },
+        {
+          "name": "Pages",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "页码范围或出版物文章编号，保留出版方写法。"
+        }
+      ]
+    },
+    {
+      "code": "D02",
+      "name": "device.Device_Master",
+      "title": "器件与探测单元",
+      "grain": "一件可独立辨认的器件、原文只作整体报告的器件组或可独立测试的通道一行。实体组与通道沿用原标识，不能将组统计扩展到未报告的成员。",
+      "relationship": "LIT_ID 指向书目。唯一且明确的来源片用 Sample_ID；多片器件在 Wafer_Source 逐片记录关系。属于同一器件的重复测量进入相应性能表。",
+      "primary_key": "Device_ID",
+      "fields": [
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "器件主键。沿用已登记标识，原文器件名另存 Device_Alias。"
+        },
+        {
+          "name": "LIT_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "本篇 Literature_Meta 的文献标识。",
+          "references": "device.Literature_Meta.LIT_ID"
+        },
+        {
+          "name": "Device_Alias",
+          "type": "array",
+          "unit": null,
+          "display_type": "文本列表",
+          "required": false,
+          "definition": "器件在图例、表头和正文中有依据的别名或原始编号。",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "可空外键",
+          "required": false,
+          "definition": "材料库中证实属于此器件的唯一来源片；无法证实或有多个来源片时留空。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Device_Architecture",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别文本",
+          "required": false,
+          "definition": "作者报告的结构，例如平面、台面、势垒型、双色或雪崩结构。保留作者区分的结构组合。"
+        },
+        {
+          "name": "Device_Format",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别文本",
+          "required": false,
+          "definition": "单元、线阵、面阵等读出形态。阵列整体与代表像元分别记录并注明关系。"
+        },
+        {
+          "name": "Device_Group_Alias",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "不同波段通道或独立报告的像元和阵列所属的物理器件/阵列，保留作者名称；能从原文确认时填写。"
+        },
+        {
+          "name": "Channel_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "多波段器件中本行所指的通道或作者标签；单通道且无专名可留空。"
+        },
+        {
+          "name": "Wavelength_Band",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别文本",
+          "required": false,
+          "definition": "作者指明的响应波段或本通道范围，避免从某个波长点推断整段波段。"
+        },
+        {
+          "name": "Absorber_Composition_x",
+          "type": "number",
+          "unit": "摩尔分数",
+          "display_type": "数值，摩尔分数",
+          "required": false,
+          "definition": "Hg₁₋ₓCdₓTe 吸收层的镉组分 x。勿取相邻势垒层或帽层组分。"
+        },
+        {
+          "name": "x_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "吸收层 x 的测定、拟合或标称方式；按作者说明记录。"
+        },
+        {
+          "name": "Absorber_Thickness_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "有源吸收层厚度，区别于整个外延结构厚度。"
+        },
+        {
+          "name": "Absorber_Doping_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别文本",
+          "required": false,
+          "definition": "吸收层导电或掺杂类型，例如 n 型、p 型、本征或补偿。"
+        },
+        {
+          "name": "Absorber_Carrier_Concentration_cm3",
+          "type": "number",
+          "unit": "cm⁻³",
+          "display_type": "数值，cm⁻³",
+          "required": false,
+          "definition": "吸收层载流子浓度；不能用注入剂量或掺杂设定值替代。"
+        },
+        {
+          "name": "Junction_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别文本",
+          "required": false,
+          "definition": "作者明确的结类型或结极性，如 p-on-n。与器件总体结构分别记录。"
+        },
+        {
+          "name": "Junction_Shape",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别文本",
+          "required": false,
+          "definition": "结的几何形状，例如方形、矩形、圆形。"
+        },
+        {
+          "name": "Junction_Length_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "结的长度或矩形长边。"
+        },
+        {
+          "name": "Junction_Width_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "结的宽度或短边。"
+        },
+        {
+          "name": "Junction_Diameter_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "圆形结的直径，勿填入半径。"
+        },
+        {
+          "name": "Junction_Area_um2",
+          "type": "number",
+          "unit": "μm²",
+          "display_type": "数值，μm²",
+          "required": false,
+          "definition": "文献明确给出的结面积；依几何计算的面积应另标计算来源。"
+        },
+        {
+          "name": "Pixel_Pitch_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "相邻像元中心距。两轴值不同则在原文证据分别保留轴向及原值。"
+        },
+        {
+          "name": "Optical_Area_um2",
+          "type": "number",
+          "unit": "μm²",
+          "display_type": "数值，μm²",
+          "required": false,
+          "definition": "实际光敏面积；不把结面积或像元单元面积视为相等。"
+        },
+        {
+          "name": "Fill_Factor_pct",
+          "type": "number",
+          "unit": "%",
+          "display_type": "数值，%",
+          "required": false,
+          "definition": "作者报告的光敏填充因子。"
+        },
+        {
+          "name": "FPA_Format",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "阵列行列规模，保留作者的行、列顺序。"
+        },
+        {
+          "name": "Backside_Illumination",
+          "type": "boolean",
+          "unit": null,
+          "display_type": "布尔",
+          "required": false,
+          "definition": "是否采用背照；只在前照或背照得到明确说明时赋值。"
+        },
+        {
+          "name": "Substrate_Material",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "与本器件对应的原始衬底材料；区分衬底与缓冲层。"
+        },
+        {
+          "name": "Substrate_Removed",
+          "type": "boolean",
+          "unit": null,
+          "display_type": "布尔",
+          "required": false,
+          "definition": "衬底是否去除。仅减薄但仍有残留不得据此填完全去除；保留作者用语。"
+        },
+        {
+          "name": "Annealed",
+          "type": "boolean",
+          "unit": null,
+          "display_type": "布尔",
+          "required": false,
+          "definition": "原文明示的对象级处理状态。存在详述时从相应工艺记录读取肯定状态；没有工序记录时保持未知。仅有某次测量状态不外推至整个对象。"
+        }
+      ]
+    },
+    {
+      "code": "D03",
+      "name": "device.Wafer_Source",
+      "title": "起始晶片及外延层",
+      "grain": "一个器件使用的一片有出处的起始材料或其中一层一行。只给整片描述时不虚拆层。",
+      "relationship": "Device_ID 指向器件，同时使用多片时按来源片分行；已核实的 Sample_ID 指向材料对象。唯一材料关联以器件主表为入口，相关晶片描述可引用同一材料。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "Wafer_or_Layer_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "作者给出的片号、层名或层位，例如势垒层、增益层；同文多片时保留区别。"
+        },
+        {
+          "name": "Growth_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别文本",
+          "required": false,
+          "definition": "起始材料的生长方法，如 MBE、LPE 或 MOCVD，以原文为准。"
+        },
+        {
+          "name": "Growth_Vendor_Lab",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "材料生长单位或供应来源。"
+        },
+        {
+          "name": "Substrate_Vendor",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "衬底供应商，区别于外延层生长单位。"
+        },
+        {
+          "name": "Substrate_Orientation",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "衬底晶面和极性，例如 (211)B，保留偏角说明。"
+        },
+        {
+          "name": "Buffer_Material",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "缓冲层材料。明确无缓冲层时才记录无。"
+        },
+        {
+          "name": "Buffer_Thickness_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "所指缓冲层的厚度。"
+        },
+        {
+          "name": "As_grown_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别文本",
+          "required": false,
+          "definition": "生长完成时材料的导电类型；不得用后续掺杂、退火后的类型代替。"
+        },
+        {
+          "name": "Layer_Composition",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "层的化学组成或组分剖面，注明所属层；用于原规范无专列的势垒层和增益层。"
+        },
+        {
+          "name": "Layer_Thickness_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "所指名层的厚度；若仅报多层总厚度，不能复制为每一层厚度。"
+        },
+        {
+          "name": "Sample_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "可空外键",
+          "required": false,
+          "definition": "已明确对应的来源片或材料层，指向 material.Sample_Master。只给制造商或生长方法时留空。",
+          "references": "material.Sample_Master.Sample_ID"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D04",
+      "name": "device.Junction_Formation",
+      "title": "结形成工艺",
+      "grain": "每个器件的一道成结工序或可分辨的注入/扩散条件一行。多能量注入保留对应剂量；只给总剂量时不分摊。",
+      "relationship": "Device_ID 关联器件；作者明确关联同一次激活退火时可与 Anneal_Device 按步骤互查。无成结工序则不建行。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "Step_No",
+          "type": "integer",
+          "unit": null,
+          "display_type": "整数",
+          "required": false,
+          "definition": "文献可辨的成结步骤顺序，同一器件内使用。"
+        },
+        {
+          "name": "Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别文本",
+          "required": false,
+          "definition": "成结方法，如离子注入、扩散或原位生长结。"
+        },
+        {
+          "name": "Implant_Species",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "注入离子种类或分子离子式，仅用于注入步骤。"
+        },
+        {
+          "name": "Implant_Energy_keV",
+          "type": "number",
+          "unit": "keV",
+          "display_type": "数值，keV",
+          "required": false,
+          "definition": "本步离子注入能量，与对应物种和剂量配对。"
+        },
+        {
+          "name": "Implant_Dose_cm2",
+          "type": "number",
+          "unit": "cm⁻²",
+          "display_type": "数值，cm⁻²",
+          "required": false,
+          "definition": "面注入剂量；与体浓度 cm⁻³ 分开。"
+        },
+        {
+          "name": "Implant_Tilt_deg",
+          "type": "number",
+          "unit": "°",
+          "display_type": "数值，°",
+          "required": false,
+          "definition": "注入倾角，如注明相对表面法线则保留。"
+        },
+        {
+          "name": "Implant_Twist_deg",
+          "type": "number",
+          "unit": "°",
+          "display_type": "数值，°",
+          "required": false,
+          "definition": "晶片方位扭转角，区别于倾角。"
+        },
+        {
+          "name": "Implant_Mask_Material",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "注入掩模材料或掩模栈。"
+        },
+        {
+          "name": "Implant_Mask_Thickness_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "注入掩模厚度。"
+        },
+        {
+          "name": "Implant_Multi_Energy",
+          "type": "boolean",
+          "unit": null,
+          "display_type": "布尔",
+          "required": false,
+          "definition": "作者是否明确采用多能量注入。仅出现一个数据点不证明没有其他能量。"
+        },
+        {
+          "name": "Implant_Energy_Profile",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "原文多能量序列及对应剂量/顺序，保持配对。"
+        },
+        {
+          "name": "Diffusion_Source",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "用于形成结的扩散源、物种及作者说明的源条件。"
+        },
+        {
+          "name": "Diffusion_Temp_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "扩散过程中样品温度，与扩散源温区分。"
+        },
+        {
+          "name": "Diffusion_Time_min",
+          "type": "number",
+          "unit": "min",
+          "display_type": "数值，min",
+          "required": false,
+          "definition": "本次扩散持续时间。"
+        },
+        {
+          "name": "Activation_Anneal_Temp_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "成结后的激活退火样品温度。"
+        },
+        {
+          "name": "Activation_Anneal_Time_h",
+          "type": "number",
+          "unit": "h",
+          "display_type": "数值，h",
+          "required": false,
+          "definition": "该激活退火阶段的持续时间。"
+        },
+        {
+          "name": "Activation_Ambient",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "激活退火气氛或封装条件。"
+        },
+        {
+          "name": "Junction_Depth_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "作者报告的结深，勿用植入射程替代。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D05",
+      "name": "device.Etching_Process",
+      "title": "刻蚀工艺",
+      "grain": "每个器件每一道实际刻蚀或修整步骤一行；先干刻再湿修分别建行。时间、功率或配方换档且可分辨时记录顺序。",
+      "relationship": "以 Device_ID 关联器件。Step_No 区分同一器件的不同刻蚀步骤；掩模、温度、侧壁形貌须对应同一步。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "Step_No",
+          "type": "integer",
+          "unit": null,
+          "display_type": "整数",
+          "required": false,
+          "definition": "本器件刻蚀顺序，按原文工序分配。"
+        },
+        {
+          "name": "Etch_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别文本",
+          "required": false,
+          "definition": "湿法、RIE、ICP、IBE 等原文方法。"
+        },
+        {
+          "name": "Purpose",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "该步目的，如台面、隔离、通孔、表面清洗或修整。"
+        },
+        {
+          "name": "Mask_Material",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "掩模材料；仅作者明示无掩模时记录无。"
+        },
+        {
+          "name": "Mask_Thickness_nm",
+          "type": "number",
+          "unit": "nm",
+          "display_type": "数值，nm",
+          "required": false,
+          "definition": "本步骤中掩模的厚度。"
+        },
+        {
+          "name": "Wet_Etchant_System",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "湿法腐蚀液的试剂体系。"
+        },
+        {
+          "name": "Wet_Etchant_Composition",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "完整配比、浓度及质量/体积口径，保持成分顺序。"
+        },
+        {
+          "name": "Wet_Etch_Temp_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "湿法腐蚀液或反应温度。"
+        },
+        {
+          "name": "Wet_Etch_Time_s",
+          "type": "number",
+          "unit": "s",
+          "display_type": "数值，s",
+          "required": false,
+          "definition": "本步湿法腐蚀时间。"
+        },
+        {
+          "name": "Dry_Etch_Time_s",
+          "type": "number",
+          "unit": "s",
+          "display_type": "数值，s",
+          "required": false,
+          "definition": "本步干法刻蚀或等离子处理的时间。"
+        },
+        {
+          "name": "Dry_Gas_Mix",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "干法气体成分、各分量流量或比例及单位，保持各气体归属。"
+        },
+        {
+          "name": "Dry_Total_Flow_sccm",
+          "type": "number",
+          "unit": "sccm",
+          "display_type": "数值，sccm",
+          "required": false,
+          "definition": "原文报告的总气体流量。"
+        },
+        {
+          "name": "Chamber_Pressure_mTorr",
+          "type": "number",
+          "unit": "mTorr",
+          "display_type": "数值，mTorr",
+          "required": false,
+          "definition": "刻蚀运行时腔压，区别于设备本底真空。"
+        },
+        {
+          "name": "RF_Power_W",
+          "type": "number",
+          "unit": "W",
+          "display_type": "数值，W",
+          "required": false,
+          "definition": "原文所指射频功率，记录偏压功率等具体角色。"
+        },
+        {
+          "name": "ICP_Power_W",
+          "type": "number",
+          "unit": "W",
+          "display_type": "数值，W",
+          "required": false,
+          "definition": "感应耦合等离子体源功率，与基台偏压功率区分。"
+        },
+        {
+          "name": "DC_Bias_V",
+          "type": "number",
+          "unit": "V",
+          "display_type": "数值，V",
+          "required": false,
+          "definition": "刻蚀直流偏压或自偏压，保留符号；非器件测量偏压。"
+        },
+        {
+          "name": "Substrate_Temp_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "基底或基台温度，注明作者所指位置。"
+        },
+        {
+          "name": "Ion_Energy_eV",
+          "type": "number",
+          "unit": "eV",
+          "display_type": "数值，eV",
+          "required": false,
+          "definition": "束流刻蚀中的离子能量。"
+        },
+        {
+          "name": "Ion_Beam_Current_mA",
+          "type": "number",
+          "unit": "mA",
+          "display_type": "数值，mA",
+          "required": false,
+          "definition": "离子束流；与电流密度区别。"
+        },
+        {
+          "name": "Etch_Rate_nm_per_min",
+          "type": "number",
+          "unit": "nm/min",
+          "display_type": "数值，nm/min",
+          "required": false,
+          "definition": "该材料和阶段的刻蚀速率，保留对应层。"
+        },
+        {
+          "name": "Selectivity_to_Mask",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本比值",
+          "required": false,
+          "definition": "被刻层与掩模的刻蚀速率比，保留材料、分子/分母及不等号。"
+        },
+        {
+          "name": "Selectivity_to_Stop",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本比值",
+          "required": false,
+          "definition": "被刻层相对停止层的选择比，保留比值方向。"
+        },
+        {
+          "name": "Endpoint_Detection",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "终点判定方式，如时间控制或干涉监测。"
+        },
+        {
+          "name": "Sidewall_Profile",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "实测侧壁轮廓或缺陷，如垂直、锥形或下切。"
+        },
+        {
+          "name": "Sidewall_Angle_deg",
+          "type": "number",
+          "unit": "°",
+          "display_type": "数值，°",
+          "required": false,
+          "definition": "侧壁角；注明以表面还是法线为角度基准。"
+        },
+        {
+          "name": "Mesa_Height_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "刻蚀形成的台面高度。"
+        },
+        {
+          "name": "Damage_Repair",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "针对本步损伤的退火、湿修或等离子处理。"
+        },
+        {
+          "name": "Equipment_Model",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "执行本步的设备型号。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D06",
+      "name": "device.Passivation",
+      "title": "钝化膜层",
+      "grain": "一个器件一个钝化位置的一层膜一行。上下表面或侧壁若独立制备则分开；同一位置以 Layer_No 记录由界面向外的次序。",
+      "relationship": "以 Device_ID 关联器件。相同层号在不同表面不等价；钝化与减反功能仅在作者明示时兼记。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "Surface_or_Region",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "钝化所在界面，例如台面侧壁、前表面或背表面。"
+        },
+        {
+          "name": "Layer_No",
+          "type": "integer",
+          "unit": null,
+          "display_type": "整数",
+          "required": false,
+          "definition": "同一界面起算的膜层次序，从基体表面向外；层序不明则保留原栈描述。"
+        },
+        {
+          "name": "Material",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "本层钝化材料或原始化合物名。"
+        },
+        {
+          "name": "Thickness_nm",
+          "type": "number",
+          "unit": "nm",
+          "display_type": "数值，nm",
+          "required": false,
+          "definition": "该钝化层厚度。"
+        },
+        {
+          "name": "Deposition_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "该层形成方法，如蒸发、溅射、ALD、PECVD 或阳极氧化。"
+        },
+        {
+          "name": "Deposition_Temp_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "本层沉积时的样品温度。"
+        },
+        {
+          "name": "Deposition_Pressure_mTorr",
+          "type": "number",
+          "unit": "mTorr",
+          "display_type": "数值，mTorr",
+          "required": false,
+          "definition": "本层沉积时的工作压力。"
+        },
+        {
+          "name": "Source_Gas_Or_Precursor",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "反应气体、前驱体及原文给出的配对。"
+        },
+        {
+          "name": "Plasma_Power_W",
+          "type": "number",
+          "unit": "W",
+          "display_type": "数值，W",
+          "required": false,
+          "definition": "适用时记录等离子体功率及其类型。"
+        },
+        {
+          "name": "Post_Anneal",
+          "type": "boolean",
+          "unit": null,
+          "display_type": "布尔",
+          "required": false,
+          "definition": "作者是否明确对该钝化层采用后退火。"
+        },
+        {
+          "name": "Equipment_Model",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "本钝化步骤所用设备型号。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D07",
+      "name": "device.Metallization",
+      "title": "金属化与接触",
+      "grain": "同一器件的一处接触或金属栈内，一层可分辨材料一行。只报告整个栈时作一行栈记录，保留叠层次序。",
+      "relationship": "通过 Device_ID 关联器件。不同电极位置/极性或不同接触栈分开；不以层号区分整篇所有电极。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "Contact_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "原文电极、接触位置或栈名称，区分一器件上的多组电极。"
+        },
+        {
+          "name": "Layer_No",
+          "type": "integer",
+          "unit": null,
+          "display_type": "整数",
+          "required": false,
+          "definition": "同一接触栈内部的层序号。"
+        },
+        {
+          "name": "Function",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "接触功能，例如 n 型欧姆接触、p 型欧姆接触、互连或凸点。"
+        },
+        {
+          "name": "Material",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "本层金属名称；若只报告总栈则保留完整材料序列。"
+        },
+        {
+          "name": "Stack_Description",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "材料、界面顺序及各层厚度的原文叠层描述。"
+        },
+        {
+          "name": "Layer_Thickness_nm",
+          "type": "number",
+          "unit": "nm",
+          "display_type": "数值，nm",
+          "required": false,
+          "definition": "指定金属层的厚度。"
+        },
+        {
+          "name": "Thickness_total_nm",
+          "type": "number",
+          "unit": "nm",
+          "display_type": "数值，nm",
+          "required": false,
+          "definition": "作者给出的整个接触栈总厚度，不能填入每一单层。"
+        },
+        {
+          "name": "Deposition_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "金属材料沉积方法，如蒸发、溅射、电镀。"
+        },
+        {
+          "name": "Patterning",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "电极图案化方式，例如剥离、掩模或回刻；剥离本身不是沉积过程。"
+        },
+        {
+          "name": "Bump_Diameter_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "凸点直径。"
+        },
+        {
+          "name": "Bump_Height_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "凸点高度。"
+        },
+        {
+          "name": "Bump_Pitch_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "相邻凸点中心距。"
+        },
+        {
+          "name": "Specific_Contact_Resistivity_Ohm_cm2",
+          "type": "number",
+          "unit": "Ω·cm²",
+          "display_type": "数值，Ω·cm²",
+          "required": false,
+          "definition": "界面或电极栈的比接触电阻率。按界面或完整接触记录，不摊给每一层；与未归一的接触电阻区分。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D08",
+      "name": "device.Anti_Reflection",
+      "title": "减反膜",
+      "grain": "同一器件、同一面和一套减反膜中的一层一行。只有整栈残余反射率时注明整栈，不拆到每层。",
+      "relationship": "通过 Device_ID 关联器件，同一面以 Layer_No 排列层序。前背表面材料不同时分别记录。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "Side",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别文本",
+          "required": false,
+          "definition": "前表面或背表面；原文明示两面采用相同膜系时可记两面。"
+        },
+        {
+          "name": "Layer_No",
+          "type": "integer",
+          "unit": null,
+          "display_type": "整数",
+          "required": false,
+          "definition": "该面的减反层层号，按原文由基体向外记。"
+        },
+        {
+          "name": "Material",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "本层减反材料。"
+        },
+        {
+          "name": "Thickness_nm",
+          "type": "number",
+          "unit": "nm",
+          "display_type": "数值，nm",
+          "required": false,
+          "definition": "本层厚度。"
+        },
+        {
+          "name": "Design_Wavelength_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "膜系设计波长。不得直接视为反射率实际测量波长。"
+        },
+        {
+          "name": "Reflectance_pct",
+          "type": "number",
+          "unit": "%",
+          "display_type": "数值，%",
+          "required": false,
+          "definition": "指定波长或范围下的反射率；注明单层/整栈以及峰值、均值等口径。"
+        },
+        {
+          "name": "Reflectance_Wavelength_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "反射率在单个试验波长测得时填写；波段平均保留波段与平均口径。"
+        },
+        {
+          "name": "Deposition_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "本层减反膜的制备方法。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D09",
+      "name": "device.Backside_Process",
+      "title": "背面工艺",
+      "grain": "同一器件的一道背面工艺或明确报告的终态一行。多步研磨、抛光、减薄或去衬底按顺序分别记。",
+      "relationship": "通过 Device_ID 关联器件；减反层参数进 Anti_Reflection，不把完整制程给出的终态厚度分配给中间步骤。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "Step_No",
+          "type": "integer",
+          "unit": null,
+          "display_type": "整数",
+          "required": false,
+          "definition": "在背面工艺序列中的位置。"
+        },
+        {
+          "name": "Step",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "该道工艺名称，如研磨、抛光、刻蚀减薄或去应力。"
+        },
+        {
+          "name": "Final_Substrate_Thickness_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "该步骤完成后报告的剩余衬底厚度。"
+        },
+        {
+          "name": "Substrate_Removed_Completely",
+          "type": "boolean",
+          "unit": null,
+          "display_type": "布尔",
+          "required": false,
+          "definition": "作者明确说明衬底是否完全去除。"
+        },
+        {
+          "name": "Etch_Stop_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "停止层、时间控制或其他终止方法。"
+        },
+        {
+          "name": "Process_Sequence_Text",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "作者给出的原始工序次序和依赖关系。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D10",
+      "name": "device.Hybridization",
+      "title": "混成与互连",
+      "grain": "一套阵列/读出电路的混成试验或键合条件一行。若作者比较多种键合条件或读出方案，分别记录。",
+      "relationship": "经 Device_ID 关联相应探测阵列或明确的混成对象；混成良率不写成可工作像元率。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "ROIC_Vendor_Model",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "读出集成电路的供应商及型号。"
+        },
+        {
+          "name": "ROIC_Process_Node",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "读出电路制程节点及工艺类型，例如0.18 μm CMOS。"
+        },
+        {
+          "name": "Bonding_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "混成、键合或互连方式，保留作者术语。"
+        },
+        {
+          "name": "Bond_Temp_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "本次键合温度。"
+        },
+        {
+          "name": "Bond_Force_N",
+          "type": "number",
+          "unit": "N",
+          "display_type": "数值，N",
+          "required": false,
+          "definition": "键合施加总力；不要用压强直接替代。"
+        },
+        {
+          "name": "Alignment_Accuracy_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "对准精度或允许误差，保留其定义。"
+        },
+        {
+          "name": "Underfill_Material",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "底部填充材料；明确未填充时记录作者原意。"
+        },
+        {
+          "name": "Underfill_Cure_Temp_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "底填材料固化温度，与相应阶段的固化时长配对。"
+        },
+        {
+          "name": "Underfill_Cure_Time_h",
+          "type": "number",
+          "unit": "h",
+          "display_type": "数值，h",
+          "required": false,
+          "definition": "底填材料的固化时间，变温程序保留在原文证据。"
+        },
+        {
+          "name": "Hybrid_Yield_pct",
+          "type": "number",
+          "unit": "%",
+          "display_type": "数值，%",
+          "required": false,
+          "definition": "混成良率，保留分母是连接点、芯片或其他试验单位。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D11",
+      "name": "device.Anneal_Device",
+      "title": "器件退火",
+      "grain": "同一器件的一个退火阶段一行；连续退火程序分温区或保温段时根据原文分别记录。",
+      "relationship": "通过 Device_ID 关联器件。与材料库生长后退火分开；成结激活和钝化后退火可引用同一原文工序，不重复统计为两次。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "Step",
+          "type": "integer",
+          "unit": null,
+          "display_type": "整数",
+          "required": false,
+          "definition": "同一器件内的退火步骤序号。"
+        },
+        {
+          "name": "Anneal_Purpose",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "该次器件退火的目的，如结激活、钝化处理或损伤修复。"
+        },
+        {
+          "name": "Temperature_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "样品在该阶段的退火温度。"
+        },
+        {
+          "name": "Duration_h",
+          "type": "number",
+          "unit": "h",
+          "display_type": "数值，h",
+          "required": false,
+          "definition": "该阶段退火或保温时长，区分是否含升降温。"
+        },
+        {
+          "name": "Ambient",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "气氛、密封条件或真空环境。"
+        },
+        {
+          "name": "Hg_Source_Temp_C",
+          "type": "number",
+          "unit": "°C",
+          "display_type": "数值，°C",
+          "required": false,
+          "definition": "汞源温度；不能用样品温度替代。"
+        },
+        {
+          "name": "Ramp_Up_Rate_C_per_min",
+          "type": "number",
+          "unit": "°C/min",
+          "display_type": "数值，°C/min",
+          "required": false,
+          "definition": "升温速率。"
+        },
+        {
+          "name": "Ramp_Down_Rate_C_per_min",
+          "type": "number",
+          "unit": "°C/min",
+          "display_type": "数值，°C/min",
+          "required": false,
+          "definition": "降温速率；保留原文的符号或方向约定。"
+        },
+        {
+          "name": "Equipment_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "所用炉、快速热退火装置或安瓿类型。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D12",
+      "name": "device.Doping_Profile",
+      "title": "掺杂与载流子分布",
+      "grain": "一条原文剖面在一个位置的一个浓度观测值一行。不同对象、物种、剖面方向、处理状态或测量方法分别建行。",
+      "relationship": "通过 Device_ID 关联器件。样品/器件平均载流子浓度不能复制成逐位置剖面。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "Profile_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "剖面取得方式，如 SIMS、C–V、ECV 或模拟。"
+        },
+        {
+          "name": "Direction",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "深度或横向扫描，以及原文给出的方向。"
+        },
+        {
+          "name": "Position_Origin",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "距离参考，如表面、界面或结边。"
+        },
+        {
+          "name": "Position_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "相对相同原点和方向的测量位置。"
+        },
+        {
+          "name": "Concentration_cm3",
+          "type": "number",
+          "unit": "cm⁻³",
+          "display_type": "数值，cm⁻³",
+          "required": false,
+          "definition": "与本位置对应的浓度；原文指定化学种、载流子或净掺杂口径。"
+        },
+        {
+          "name": "Species_or_Quantity",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "对应的杂质或观测量及总量、净量或电活性口径。化学浓度不视作活性载流子浓度。"
+        },
+        {
+          "name": "Carrier_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "载流子性质或导电类型，如电子、空穴、n 型或 p 型。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D13",
+      "name": "device.Performance_IV",
+      "title": "电流电压及零偏性能",
+      "grain": "一台器件在一种温度、偏压、照明状态下的一个测量点一行；仅提供零偏电阻面积积或跨温区拟合时也可单独记行。",
+      "relationship": "通过 Device_ID 关联器件。结面积、光敏面积或像元面积不能互换；用于派生电流密度的面积必须与该电流属同一器件和定义。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "Test_Temperature_K",
+          "type": "number",
+          "unit": "K",
+          "display_type": "数值，K",
+          "required": false,
+          "definition": "器件测量温度，区别于背景或辐射源温度。"
+        },
+        {
+          "name": "Bias_V",
+          "type": "number",
+          "unit": "V",
+          "display_type": "数值，V",
+          "required": false,
+          "definition": "本次测量的器件端偏压。只有原文的极性或参考方向明确时统一反偏取负；方向不明保留原报符号和说明，未报留空。"
+        },
+        {
+          "name": "Current_A",
+          "type": "number",
+          "unit": "A",
+          "display_type": "数值，A",
+          "required": false,
+          "definition": "本工作点的电流及原报告极性；照明状态另列。"
+        },
+        {
+          "name": "Current_Density_A_cm2",
+          "type": "number",
+          "unit": "A/cm²",
+          "display_type": "数值，A/cm²",
+          "required": false,
+          "definition": "该工作点的电流密度。纯单位换算与依面积计算须区分。"
+        },
+        {
+          "name": "Light_Condition",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "暗态、光照或规定背景；缺乏说明时不默认暗态。"
+        },
+        {
+          "name": "R0A_Ohm_cm2",
+          "type": "number",
+          "unit": "Ω·cm²",
+          "display_type": "数值，Ω·cm²",
+          "required": false,
+          "definition": "零偏微分电阻与面积之积，不等于一般偏压下的 V/I。"
+        },
+        {
+          "name": "Activation_Energy_eV",
+          "type": "number",
+          "unit": "eV",
+          "display_type": "数值，eV",
+          "required": false,
+          "definition": "原文由温度依赖拟合的激活能，保留拟合温区；勿误称单点测量。"
+        },
+        {
+          "name": "Mechanism",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "作者对扩散、复合、隧穿或表面漏电等机制的归因，不由器件类型代推。"
+        },
+        {
+          "name": "Avalanche_Gain",
+          "type": "number",
+          "unit": "无量纲",
+          "display_type": "数值，无量纲",
+          "required": false,
+          "definition": "雪崩器件在指定偏压和测试条件下报告的倍增因子 M，保留参考增益口径。"
+        },
+        {
+          "name": "Breakdown_Voltage_V",
+          "type": "number",
+          "unit": "V",
+          "display_type": "数值，V",
+          "required": false,
+          "definition": "作者给出的击穿电压，注明判据和温度。未覆盖击穿区的普通扫描不能代填。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D14",
+      "name": "device.Performance_Spectral",
+      "title": "光谱响应",
+      "grain": "一个器件或通道在给定温度、偏压、波长下的一个光谱观测一行。只报告截止时按其测试条件单独建行，点波长可以为空。",
+      "relationship": "以 Device_ID 关联器件。光谱点与峰值或黑体积分汇总分开；不同处理状态、通道或归一化基准不能混用。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "Test_Temperature_K",
+          "type": "number",
+          "unit": "K",
+          "display_type": "数值，K",
+          "required": false,
+          "definition": "探测器温度，与光源温度区别。"
+        },
+        {
+          "name": "Wavelength_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "实际光谱测量点的波长；仅报告截止波长时本列留空。"
+        },
+        {
+          "name": "Response_A_per_W",
+          "type": "number",
+          "unit": "A/W",
+          "display_type": "数值，A/W",
+          "required": false,
+          "definition": "给定波长、温度和偏压下的绝对电流响应率。"
+        },
+        {
+          "name": "Response_relative",
+          "type": "number",
+          "unit": "无量纲",
+          "display_type": "数值，无量纲",
+          "required": false,
+          "definition": "有明确参考值的相对响应；原报相对百分比可除以 100，保留归一基准，不把任意单位曲线当作比例。"
+        },
+        {
+          "name": "Bias_V",
+          "type": "number",
+          "unit": "V",
+          "display_type": "数值，V",
+          "required": false,
+          "definition": "本次测量的器件端偏压。只有原文的极性或参考方向明确时统一反偏取负；方向不明保留原报符号和说明，未报留空。"
+        },
+        {
+          "name": "Test_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "光谱测量方法或光源，例如 FTIR 或单色仪。"
+        },
+        {
+          "name": "Cutoff_Wavelength_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "同一器件在本行温度和偏压下的截止点；只给截止时可单独成行。"
+        },
+        {
+          "name": "Cutoff_Definition",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "截止点相对于峰值响应或其他参照值的判据，未明示请保留未知。"
+        },
+        {
+          "name": "Normalization_Basis",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "相对响应的参照，如同一条曲线的峰值或指定参考器件。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D15",
+      "name": "device.Performance_Detectivity",
+      "title": "比探测率、响应率与量子效率",
+      "grain": "一组可明确对应同一器件、同一工作点和光源条件的指标一行。峰值、定波长、黑体积分及仅报告 D* 但性质未说明的值不可互换。",
+      "relationship": "以 Device_ID 关联器件。正文测试条件、表中指标及图例需有同一观测的证据后才能并入一行。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "Test_Temperature_K",
+          "type": "number",
+          "unit": "K",
+          "display_type": "数值，K",
+          "required": false,
+          "definition": "探测器的工作或测试温度。"
+        },
+        {
+          "name": "Bias_V",
+          "type": "number",
+          "unit": "V",
+          "display_type": "数值，V",
+          "required": false,
+          "definition": "本次测量的器件端偏压。只有原文的极性或参考方向明确时统一反偏取负；方向不明保留原报符号和说明，未报留空。"
+        },
+        {
+          "name": "D_star_peak_Jones",
+          "type": "number",
+          "unit": "Jones",
+          "display_type": "数值，Jones",
+          "required": false,
+          "definition": "谱峰处的比探测率。多个工作条件或器件中取得的最高值不自动归入本列。"
+        },
+        {
+          "name": "D_star_BB_Jones",
+          "type": "number",
+          "unit": "Jones",
+          "display_type": "数值，Jones",
+          "required": false,
+          "definition": "作者明确按宽带黑体口径报告的比探测率；黑体光源经单色仪的测量须按实际光谱口径记录。"
+        },
+        {
+          "name": "D_star_other_Jones",
+          "type": "number",
+          "unit": "Jones",
+          "display_type": "数值，Jones",
+          "required": false,
+          "definition": "原文明确给出其他口径的 D*，例如指定非峰值波长。Measurement_Basis 保留该口径。"
+        },
+        {
+          "name": "Measurement_Basis",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "测量口径，如峰值波长、指定波长、黑体积分或原文未注明；区分实测与作者由噪声计算的值。"
+        },
+        {
+          "name": "Measurement_Wavelength_um",
+          "type": "number",
+          "unit": "μm",
+          "display_type": "数值，μm",
+          "required": false,
+          "definition": "作者给出的本次 D*、响应率或 QE 所对应的测量波长；若各指标波长不同则分行。"
+        },
+        {
+          "name": "D_star_BLIP",
+          "type": "boolean",
+          "unit": null,
+          "display_type": "布尔",
+          "required": false,
+          "definition": "原文明示达到或未达到背景限时填 true 或 false。仅称接近背景限时留空，在该字段的证据中记录原话。"
+        },
+        {
+          "name": "BB_Temperature_K",
+          "type": "number",
+          "unit": "K",
+          "display_type": "数值，K",
+          "required": false,
+          "definition": "作为辐射源的黑体温度，不能填作探测器或场景背景温度。"
+        },
+        {
+          "name": "FOV_deg",
+          "type": "number",
+          "unit": "°",
+          "display_type": "数值，°",
+          "required": false,
+          "definition": "原文给出的视场角；角度口径见 FOV_Angle_Convention，比较时统一全角／半角。"
+        },
+        {
+          "name": "FOV_f_number",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本比值",
+          "required": false,
+          "definition": "原文以 f/# 给出的光学配置，不在未知光学条件下换算成视场角。"
+        },
+        {
+          "name": "Background_Temp_K",
+          "type": "number",
+          "unit": "K",
+          "display_type": "数值，K",
+          "required": false,
+          "definition": "原文指定的背景温度；没有同一背景说明时不能使用黑体源温。"
+        },
+        {
+          "name": "Modulation_Freq_Hz",
+          "type": "number",
+          "unit": "Hz",
+          "display_type": "数值，Hz",
+          "required": false,
+          "definition": "光调制或斩波频率。"
+        },
+        {
+          "name": "Integration_Time_us",
+          "type": "number",
+          "unit": "μs",
+          "display_type": "数值，μs",
+          "required": false,
+          "definition": "用于该测量的积分时间。"
+        },
+        {
+          "name": "Responsivity_A_W_peak",
+          "type": "number",
+          "unit": "A/W",
+          "display_type": "数值，A/W",
+          "required": false,
+          "definition": "峰值波长的电流响应率。"
+        },
+        {
+          "name": "Responsivity_A_W_BB",
+          "type": "number",
+          "unit": "A/W",
+          "display_type": "数值，A/W",
+          "required": false,
+          "definition": "宽带黑体响应率，依据原文注明的测量口径。"
+        },
+        {
+          "name": "QE_external_pct",
+          "type": "number",
+          "unit": "%",
+          "display_type": "数值，%",
+          "required": false,
+          "definition": "外量子效率，分母为入射光子；保留作者对测量值的定义。"
+        },
+        {
+          "name": "QE_internal_pct",
+          "type": "number",
+          "unit": "%",
+          "display_type": "数值，%",
+          "required": false,
+          "definition": "内量子效率；原文仅写 QE 时不默认内或外量子效率。"
+        },
+        {
+          "name": "QE_unspecified_pct",
+          "type": "number",
+          "unit": "%",
+          "display_type": "数值，%",
+          "required": false,
+          "definition": "作者报告 QE 但未说明内外口径时保留原值。"
+        },
+        {
+          "name": "AR_Coated",
+          "type": "boolean",
+          "unit": null,
+          "display_type": "布尔",
+          "required": false,
+          "definition": "此次测试的器件是否带减反膜，不能根据同篇其他器件推断。"
+        },
+        {
+          "name": "FOV_Angle_Convention",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "明示的全角或半角。未说明时留空，保留原角度，不由 f/# 推算。"
+        },
+        {
+          "name": "D_star_unspecified_Jones",
+          "type": "number",
+          "unit": "Jones",
+          "display_type": "数值，Jones",
+          "required": false,
+          "definition": "仅知道为 D* 且单位有效，峰值、单色或黑体口径无法判定时填此列。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D16",
+      "name": "device.Performance_Noise",
+      "title": "噪声谱与噪声参数",
+      "grain": "同一器件在指定偏压、温度及频率下的一个谱点一行。白噪声底、拐点或特定带宽的汇总独立记录。",
+      "relationship": "通过 Device_ID 关联器件。谱密度、功率谱密度和带内积分噪声维度不同，不能共用同一数值栏。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "Test_Temperature_K",
+          "type": "number",
+          "unit": "K",
+          "display_type": "数值，K",
+          "required": false,
+          "definition": "噪声测量时器件温度。"
+        },
+        {
+          "name": "Bias_V",
+          "type": "number",
+          "unit": "V",
+          "display_type": "数值，V",
+          "required": false,
+          "definition": "本次测量的器件端偏压。只有原文的极性或参考方向明确时统一反偏取负；方向不明保留原报符号和说明，未报留空。"
+        },
+        {
+          "name": "Frequency_Hz",
+          "type": "number",
+          "unit": "Hz",
+          "display_type": "数值，Hz",
+          "required": false,
+          "definition": "本条噪声谱点的频率。"
+        },
+        {
+          "name": "Noise_Current_A_per_sqrtHz",
+          "type": "number",
+          "unit": "A/√Hz",
+          "display_type": "数值，A/√Hz",
+          "required": false,
+          "definition": "电流噪声幅度谱密度。"
+        },
+        {
+          "name": "Noise_Current_PSD_A2_per_Hz",
+          "type": "number",
+          "unit": "A²/Hz",
+          "display_type": "数值，A²/Hz",
+          "required": false,
+          "definition": "电流噪声功率谱密度，保留原文谱的口径。"
+        },
+        {
+          "name": "Knee_Frequency_Hz",
+          "type": "number",
+          "unit": "Hz",
+          "display_type": "数值，Hz",
+          "required": false,
+          "definition": "作者报告的 1/f 噪声拐点频率，不以最低测量频率替代。"
+        },
+        {
+          "name": "White_Noise_Floor_A_per_sqrtHz",
+          "type": "number",
+          "unit": "A/√Hz",
+          "display_type": "数值，A/√Hz",
+          "required": false,
+          "definition": "白噪声底的电流幅度谱密度。"
+        },
+        {
+          "name": "Dominant_Mechanism",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "作者对主导噪声机制的判断，如散粒、热、产生复合或1/f噪声。"
+        },
+        {
+          "name": "Excess_Noise_Factor",
+          "type": "number",
+          "unit": "无量纲",
+          "display_type": "数值，无量纲",
+          "required": false,
+          "definition": "雪崩过剩噪声因子 F(M)。"
+        },
+        {
+          "name": "Avalanche_Gain",
+          "type": "number",
+          "unit": "无量纲",
+          "display_type": "数值，无量纲",
+          "required": false,
+          "definition": "该噪声因子所对应的倍增因子 M；仅在本次实验明确时填写。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D17",
+      "name": "device.Performance_FPA",
+      "title": "焦平面阵列性能",
+      "grain": "一块阵列在一组试验条件及一种统计口径下的一组结果一行；单像元、阵列均值、像元分布及成品良率分别标明。",
+      "relationship": "通过 Device_ID 指向对应阵列。若代表像元另有 Device_ID，保留阵列方面的来源联系，不将单像元值写成全阵列指标。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "Test_Temperature_K",
+          "type": "number",
+          "unit": "K",
+          "display_type": "数值，K",
+          "required": false,
+          "definition": "阵列探测器温度。"
+        },
+        {
+          "name": "Integration_Time_us",
+          "type": "number",
+          "unit": "μs",
+          "display_type": "数值，μs",
+          "required": false,
+          "definition": "本次测量的积分时间。"
+        },
+        {
+          "name": "F_number",
+          "type": "number",
+          "unit": "无量纲",
+          "display_type": "数值，无量纲",
+          "required": false,
+          "definition": "测量光路的光圈数，例如 f/2 记2。"
+        },
+        {
+          "name": "Background_Temp_K",
+          "type": "number",
+          "unit": "K",
+          "display_type": "数值，K",
+          "required": false,
+          "definition": "背景或场景温度，区别于器件温度。"
+        },
+        {
+          "name": "NETD_mK",
+          "type": "number",
+          "unit": "mK",
+          "display_type": "数值，mK",
+          "required": false,
+          "definition": "噪声等效温差，保留场景、光学和积分条件。"
+        },
+        {
+          "name": "NETD_Definition",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "原文对 NETD 的测量或计算定义，保留场景和统计口径。"
+        },
+        {
+          "name": "Operability_pct",
+          "type": "number",
+          "unit": "%",
+          "display_type": "数值，%",
+          "required": false,
+          "definition": "按原文判据计入的可工作像元比例。"
+        },
+        {
+          "name": "Operability_Criterion",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "定义可工作像元的指标与阈值，须与对应比例配套。"
+        },
+        {
+          "name": "Uniformity_RMS_pct",
+          "type": "number",
+          "unit": "%",
+          "display_type": "数值，%",
+          "required": false,
+          "definition": "原文报告的均方根非均匀性；不可把峰峰值等同于 RMS。"
+        },
+        {
+          "name": "Crosstalk_pct",
+          "type": "number",
+          "unit": "%",
+          "display_type": "数值，%",
+          "required": false,
+          "definition": "像元串扰比例，保留方向和计算定义。"
+        },
+        {
+          "name": "MTF_at_Nyquist",
+          "type": "number",
+          "unit": "无量纲",
+          "display_type": "数值，无量纲",
+          "required": false,
+          "definition": "奈奎斯特空间频率处的调制传递函数，保留标度和方向。"
+        },
+        {
+          "name": "FPA_Yield_pct",
+          "type": "number",
+          "unit": "%",
+          "display_type": "数值，%",
+          "required": false,
+          "definition": "阵列成品的良率，须与单阵列的可工作像元比例区分。"
+        },
+        {
+          "name": "Frame_Rate_Hz",
+          "type": "number",
+          "unit": "Hz",
+          "display_type": "数值，Hz",
+          "required": false,
+          "definition": "获取该结果的帧频。"
+        },
+        {
+          "name": "Statistic_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "原文统计定义，例如单像元、像元中位数、均值、标准差或整阵列；若不同指标口径不同则分行。"
+        },
+        {
+          "name": "Population_Count",
+          "type": "integer",
+          "unit": "个",
+          "display_type": "整数，个",
+          "required": false,
+          "definition": "该统计量实际覆盖的像元、阵列或器件数量；记录计数对象。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D18",
+      "name": "device.Equipment",
+      "title": "器件工艺与测试设备",
+      "grain": "每个器件对应的一种可识别设备及其使用环节一行。不同设备或同一设备不同用途应能区分。",
+      "relationship": "通过 Device_ID 关联器件；原文能定位时记录对应步骤或测试，不把同一型号视为跨论文同一台设备。",
+      "primary_key": "Record_ID",
+      "fields": [
+        {
+          "name": "Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统在确定记录边界后分配的稳定行标识，供字段证据及相关工序引用。"
+        },
+        {
+          "name": "Device_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本标识",
+          "required": true,
+          "definition": "对应器件主表的 Device_ID。仅在原文支持归属时连接。",
+          "references": "device.Device_Master.Device_ID"
+        },
+        {
+          "name": "Equipment_Type",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "设备种类，如 ICP 刻蚀机、沉积系统、键合机或检测仪器。"
+        },
+        {
+          "name": "Vendor_Model",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "作者给出的厂商和型号。"
+        },
+        {
+          "name": "Usage_Step",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "设备所服务的具体工艺或测量环节，优先保留原步骤称谓或作者标签。"
+        },
+        {
+          "name": "Base_Pressure_Torr",
+          "type": "number",
+          "unit": "Torr",
+          "display_type": "数值，Torr",
+          "required": false,
+          "definition": "该设备抽至本底时的压力，与工序运行压力区分。"
+        },
+        {
+          "name": "Context_Label",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "影响本行辨认且无专列的原文条件、状态或统计口径。仅有明确表述时填写。"
+        }
+      ]
+    },
+    {
+      "code": "D19",
+      "name": "device.Quality_Tag_Provenance",
+      "title": "字段证据",
+      "grain": "一个目标字段的一处证据。同一字段有互补出处或冲突值时分别建行。",
+      "relationship": "按 Target_Table、Target_Record_ID 和 Field_Name 定位事实。仅未建成目标行的待辨证据可暂缺目标行标识；此类证据不计入事实结果。",
+      "primary_key": "Evidence_ID",
+      "fields": [
+        {
+          "name": "Evidence_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "标识",
+          "required": true,
+          "definition": "系统分配的证据行编号。同一处原文支撑不同字段时可分别引用。"
+        },
+        {
+          "name": "LIT_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "外键",
+          "required": true,
+          "definition": "提供证据的文献编号。补充材料使用所属论文编号。",
+          "references": "device.Literature_Meta.LIT_ID"
+        },
+        {
+          "name": "Target_Table",
+          "type": "string",
+          "unit": null,
+          "display_type": "表标识",
+          "required": true,
+          "definition": "域与表名，例如 device.Performance_Spectral。"
+        },
+        {
+          "name": "Target_Record_ID",
+          "type": "string",
+          "unit": null,
+          "display_type": "记录引用",
+          "required": false,
+          "definition": "目标行标识。文献、样品、器件主表分别用其主键，事实子表用 Record_ID。归属尚不能确定且目标行未建成时可空。"
+        },
+        {
+          "name": "Field_Name",
+          "type": "string",
+          "unit": null,
+          "display_type": "字段标识",
+          "required": true,
+          "definition": "目标表中的英文列名。某器件来自某样品的归属证据指向 Device_Master 的 Sample_ID。"
+        },
+        {
+          "name": "Source_Page",
+          "type": "integer",
+          "unit": "页",
+          "display_type": "整数／页",
+          "required": false,
+          "definition": "源文件的物理页码，从 1 开始；HTML 无页码时用段落、表格或图号定位。"
+        },
+        {
+          "name": "Source_Locator",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": true,
+          "definition": "能复查该值的最小位置。标明正文或补充材料，再写段落、表行列、子图、图例或曲线。"
+        },
+        {
+          "name": "Source_Excerpt",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "支持取值或归属的短句、表项、图例文字或读点说明，保留必要上下文。"
+        },
+        {
+          "name": "Raw_Value",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "原文值或原文短语，保留符号、范围、精度和原有写法。"
+        },
+        {
+          "name": "Raw_Unit",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "原文单位，按原写法保存；原文无单位时留空。"
+        },
+        {
+          "name": "Value_Qualifier",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别",
+          "required": false,
+          "definition": "exact、approx、range、lt、le、gt、ge、text，分别表示原报点值、近似、区间、严格或含等号的上下界、文字结果。"
+        },
+        {
+          "name": "Scalar_Method",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别",
+          "required": false,
+          "definition": "source_point 为取自原文的中心值或点值，range_midpoint 为两端点的算术中点，no_point 为只有边界而无可写代表值。与 Value_Source 分别记录，保留原始证据的来源。"
+        },
+        {
+          "name": "Representative_Value",
+          "type": "number",
+          "unit": null,
+          "display_type": "数值",
+          "required": false,
+          "definition": "目标科学列可以存小数时直接写入该列。本证据列仅承接整数列无法无损存储的非整数区间中点，单位同 Normalized_Unit。"
+        },
+        {
+          "name": "Lower_Value",
+          "type": "number",
+          "unit": null,
+          "display_type": "数值",
+          "required": false,
+          "definition": "区间下端或下界；gt、ge 填此列。用 Normalized_Unit 定义单位。"
+        },
+        {
+          "name": "Upper_Value",
+          "type": "number",
+          "unit": null,
+          "display_type": "数值",
+          "required": false,
+          "definition": "区间上端或上界；lt、le 填此列。用 Normalized_Unit 定义单位。"
+        },
+        {
+          "name": "Uncertainty_Minus",
+          "type": "number",
+          "unit": null,
+          "display_type": "数值",
+          "required": false,
+          "definition": "原报负向误差的绝对量；对称 ± 的两侧填同一数值。"
+        },
+        {
+          "name": "Uncertainty_Plus",
+          "type": "number",
+          "unit": null,
+          "display_type": "数值",
+          "required": false,
+          "definition": "原报正向误差的绝对量；可只报一侧。"
+        },
+        {
+          "name": "Uncertainty_Kind",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "按原文记标准差、标准误、置信区间及其水平等；仅有 ± 时不指定统计含义。"
+        },
+        {
+          "name": "Normalized_Unit",
+          "type": "string",
+          "unit": null,
+          "display_type": "文本",
+          "required": false,
+          "definition": "上下界及误差采用的单位，通常与目标列一致；无量纲量用 1，不能确认转换时仅保留原文。"
+        },
+        {
+          "name": "Value_Source",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别",
+          "required": false,
+          "definition": "reported 为作者报告值，figure_read 为本次图上读点，author_derived 为文中明确给出的计算结果。"
+        },
+        {
+          "name": "Evidence_State",
+          "type": "string",
+          "unit": null,
+          "display_type": "类别",
+          "required": true,
+          "definition": "supported 为有依据，conflict 为同一事实的候选值相互矛盾，unresolved_owner 为未确认归属，unreadable 为无法可靠判读。"
+        }
+      ]
+    }
+  ]
+}

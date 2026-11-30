@@ -1,0 +1,4 @@
+"code","zh","en","definition","since_version"
+"flip-chip","","","{flip-chip, In-bump_compression, In-bump_reflow, other}","v1"
+"In-bump_compression","","","{flip-chip, In-bump_compression, In-bump_reflow, other}","v1"
+"In-bump_reflow","","","{flip-chip, In-bump_compression, In-bump_reflow, other}","v1"

@@ -1,0 +1,740 @@
+{
+  "version": "v4-open-cv-na-2026-11-22",
+  "source": "contracts/schema/field_registry.json",
+  "fixed_vocabularies": [
+    {
+      "domain": "material",
+      "table": "Anneal",
+      "field": "Anneal_Purpose",
+      "path": "contracts/vocab/material__Anneal__Anneal_Purpose.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Anneal",
+      "field": "Ambient",
+      "path": "contracts/vocab/material__Anneal__Ambient.csv",
+      "value_count": 6,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Bulk_Growth",
+      "field": "Bulk_Method",
+      "path": "contracts/vocab/material__Bulk_Growth__Bulk_Method.csv",
+      "value_count": 5,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Bulk_Growth",
+      "field": "Crucible_Material",
+      "path": "contracts/vocab/material__Bulk_Growth__Crucible_Material.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Characterization_Others",
+      "field": "Technique",
+      "path": "contracts/vocab/material__Characterization_Others__Technique.csv",
+      "value_count": 6,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Composition_Profile",
+      "field": "Profile_Method",
+      "path": "contracts/vocab/material__Composition_Profile__Profile_Method.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Composition_Profile",
+      "field": "Direction",
+      "path": "contracts/vocab/material__Composition_Profile__Direction.csv",
+      "value_count": 2,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Doping",
+      "field": "Doping_Type",
+      "path": "contracts/vocab/material__Doping__Doping_Type.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Doping",
+      "field": "Doping_Stage",
+      "path": "contracts/vocab/material__Doping__Doping_Stage.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Doping",
+      "field": "Dopant",
+      "path": "contracts/vocab/material__Doping__Dopant.csv",
+      "value_count": 7,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Doping",
+      "field": "Activation_Method",
+      "path": "contracts/vocab/material__Doping__Activation_Method.csv",
+      "value_count": 2,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Electrical_Properties",
+      "field": "Carrier_Type",
+      "path": "contracts/vocab/material__Electrical_Properties__Carrier_Type.csv",
+      "value_count": 2,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Electrical_Properties",
+      "field": "Lifetime_Method",
+      "path": "contracts/vocab/material__Electrical_Properties__Lifetime_Method.csv",
+      "value_count": 2,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Equipment",
+      "field": "In_Situ_Diagnostics",
+      "path": "contracts/vocab/material__Equipment__In_Situ_Diagnostics.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "LPE_Growth",
+      "field": "LPE_Sub_Method",
+      "path": "contracts/vocab/material__LPE_Growth__LPE_Sub_Method.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "LPE_Growth",
+      "field": "Solvent_Type",
+      "path": "contracts/vocab/material__LPE_Growth__Solvent_Type.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "LPE_Growth",
+      "field": "Atmosphere",
+      "path": "contracts/vocab/material__LPE_Growth__Atmosphere.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "LPE_Growth",
+      "field": "Saturation_Method",
+      "path": "contracts/vocab/material__LPE_Growth__Saturation_Method.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Literature_Meta",
+      "field": "Document_Type",
+      "path": "contracts/vocab/material__Literature_Meta__Document_Type.csv",
+      "value_count": 6,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Literature_Meta",
+      "field": "Language",
+      "path": "contracts/vocab/material__Literature_Meta__Language.csv",
+      "value_count": 6,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Literature_Meta",
+      "field": "OCR_Status",
+      "path": "contracts/vocab/material__Literature_Meta__OCR_Status.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "MBE_Growth",
+      "field": "Flux_Ratio_Type",
+      "path": "contracts/vocab/material__MBE_Growth__Flux_Ratio_Type.csv",
+      "value_count": 2,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "MBE_Growth",
+      "field": "Rate_Method",
+      "path": "contracts/vocab/material__MBE_Growth__Rate_Method.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "MBE_Growth",
+      "field": "RHEED_Pattern",
+      "path": "contracts/vocab/material__MBE_Growth__RHEED_Pattern.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "MOCVD_Growth",
+      "field": "Reactor_Type",
+      "path": "contracts/vocab/material__MOCVD_Growth__Reactor_Type.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "MOCVD_Growth",
+      "field": "Hg_Source_Type",
+      "path": "contracts/vocab/material__MOCVD_Growth__Hg_Source_Type.csv",
+      "value_count": 2,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "MOCVD_Growth",
+      "field": "Te_Source",
+      "path": "contracts/vocab/material__MOCVD_Growth__Te_Source.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "MOCVD_Growth",
+      "field": "Cd_Source",
+      "path": "contracts/vocab/material__MOCVD_Growth__Cd_Source.csv",
+      "value_count": 2,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "MOCVD_Growth",
+      "field": "Carrier_Gas",
+      "path": "contracts/vocab/material__MOCVD_Growth__Carrier_Gas.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Optical_Properties",
+      "field": "Cutoff_Definition",
+      "path": "contracts/vocab/material__Optical_Properties__Cutoff_Definition.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Quality_Tag_Provenance",
+      "field": "Quality_Level",
+      "path": "contracts/vocab/material__Quality_Tag_Provenance__Quality_Level.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Sample_Master",
+      "field": "Growth_Method",
+      "path": "contracts/vocab/material__Sample_Master__Growth_Method.csv",
+      "value_count": 9,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Sample_Master",
+      "field": "Material_Form",
+      "path": "contracts/vocab/material__Sample_Master__Material_Form.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Sample_Master",
+      "field": "Substrate_Material",
+      "path": "contracts/vocab/material__Sample_Master__Substrate_Material.csv",
+      "value_count": 7,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Sample_Master",
+      "field": "Buffer_Material",
+      "path": "contracts/vocab/material__Sample_Master__Buffer_Material.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Sample_Master",
+      "field": "x_Method",
+      "path": "contracts/vocab/material__Sample_Master__x_Method.csv",
+      "value_count": 6,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Sample_Master",
+      "field": "x_Position",
+      "path": "contracts/vocab/material__Sample_Master__x_Position.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Substrate_Prep",
+      "field": "Mounting_Method",
+      "path": "contracts/vocab/material__Substrate_Prep__Mounting_Method.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "material",
+      "table": "Surface_Morphology",
+      "field": "XRD_Geometry",
+      "path": "contracts/vocab/material__Surface_Morphology__XRD_Geometry.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Anneal_Device",
+      "field": "Anneal_Purpose",
+      "path": "contracts/vocab/device__Anneal_Device__Anneal_Purpose.csv",
+      "value_count": 5,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Anneal_Device",
+      "field": "Ambient",
+      "path": "contracts/vocab/device__Anneal_Device__Ambient.csv",
+      "value_count": 7,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Anneal_Device",
+      "field": "Equipment_Type",
+      "path": "contracts/vocab/device__Anneal_Device__Equipment_Type.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Anti_Reflection",
+      "field": "Side",
+      "path": "contracts/vocab/device__Anti_Reflection__Side.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Anti_Reflection",
+      "field": "Material",
+      "path": "contracts/vocab/device__Anti_Reflection__Material.csv",
+      "value_count": 8,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Anti_Reflection",
+      "field": "Deposition_Method",
+      "path": "contracts/vocab/device__Anti_Reflection__Deposition_Method.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Backside_Process",
+      "field": "Step",
+      "path": "contracts/vocab/device__Backside_Process__Step.csv",
+      "value_count": 6,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Backside_Process",
+      "field": "Etch_Stop_Method",
+      "path": "contracts/vocab/device__Backside_Process__Etch_Stop_Method.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Device_Master",
+      "field": "Device_Architecture",
+      "path": "contracts/vocab/device__Device_Master__Device_Architecture.csv",
+      "value_count": 12,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Device_Master",
+      "field": "Device_Format",
+      "path": "contracts/vocab/device__Device_Master__Device_Format.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Device_Master",
+      "field": "Wavelength_Band",
+      "path": "contracts/vocab/device__Device_Master__Wavelength_Band.csv",
+      "value_count": 5,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Device_Master",
+      "field": "Cutoff_Definition",
+      "path": "contracts/vocab/device__Device_Master__Cutoff_Definition.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Device_Master",
+      "field": "x_Method",
+      "path": "contracts/vocab/device__Device_Master__x_Method.csv",
+      "value_count": 6,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Device_Master",
+      "field": "Absorber_Doping_Type",
+      "path": "contracts/vocab/device__Device_Master__Absorber_Doping_Type.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Device_Master",
+      "field": "Junction_Shape",
+      "path": "contracts/vocab/device__Device_Master__Junction_Shape.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Device_Master",
+      "field": "Substrate_Material",
+      "path": "contracts/vocab/device__Device_Master__Substrate_Material.csv",
+      "value_count": 6,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Doping_Profile",
+      "field": "Profile_Method",
+      "path": "contracts/vocab/device__Doping_Profile__Profile_Method.csv",
+      "value_count": 5,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Doping_Profile",
+      "field": "Direction",
+      "path": "contracts/vocab/device__Doping_Profile__Direction.csv",
+      "value_count": 2,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Doping_Profile",
+      "field": "Carrier_Type",
+      "path": "contracts/vocab/device__Doping_Profile__Carrier_Type.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Equipment",
+      "field": "Equipment_Type",
+      "path": "contracts/vocab/device__Equipment__Equipment_Type.csv",
+      "value_count": 10,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Etching_Process",
+      "field": "Etch_Type",
+      "path": "contracts/vocab/device__Etching_Process__Etch_Type.csv",
+      "value_count": 7,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Etching_Process",
+      "field": "Purpose",
+      "path": "contracts/vocab/device__Etching_Process__Purpose.csv",
+      "value_count": 5,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Etching_Process",
+      "field": "Mask_Material",
+      "path": "contracts/vocab/device__Etching_Process__Mask_Material.csv",
+      "value_count": 9,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Etching_Process",
+      "field": "Endpoint_Detection",
+      "path": "contracts/vocab/device__Etching_Process__Endpoint_Detection.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Etching_Process",
+      "field": "Sidewall_Profile",
+      "path": "contracts/vocab/device__Etching_Process__Sidewall_Profile.csv",
+      "value_count": 6,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Etching_Process",
+      "field": "Damage_Repair",
+      "path": "contracts/vocab/device__Etching_Process__Damage_Repair.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Hybridization",
+      "field": "Bonding_Method",
+      "path": "contracts/vocab/device__Hybridization__Bonding_Method.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Junction_Formation",
+      "field": "Method",
+      "path": "contracts/vocab/device__Junction_Formation__Method.csv",
+      "value_count": 10,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Junction_Formation",
+      "field": "Implant_Mask_Material",
+      "path": "contracts/vocab/device__Junction_Formation__Implant_Mask_Material.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Junction_Formation",
+      "field": "Activation_Ambient",
+      "path": "contracts/vocab/device__Junction_Formation__Activation_Ambient.csv",
+      "value_count": 5,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Literature_Meta",
+      "field": "Document_Type",
+      "path": "contracts/vocab/device__Literature_Meta__Document_Type.csv",
+      "value_count": 7,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Literature_Meta",
+      "field": "Language",
+      "path": "contracts/vocab/device__Literature_Meta__Language.csv",
+      "value_count": 6,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Literature_Meta",
+      "field": "OCR_Status",
+      "path": "contracts/vocab/device__Literature_Meta__OCR_Status.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Metallization",
+      "field": "Function",
+      "path": "contracts/vocab/device__Metallization__Function.csv",
+      "value_count": 6,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Metallization",
+      "field": "Material",
+      "path": "contracts/vocab/device__Metallization__Material.csv",
+      "value_count": 10,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Metallization",
+      "field": "Deposition_Method",
+      "path": "contracts/vocab/device__Metallization__Deposition_Method.csv",
+      "value_count": 5,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Metallization",
+      "field": "Patterning",
+      "path": "contracts/vocab/device__Metallization__Patterning.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Passivation",
+      "field": "Material",
+      "path": "contracts/vocab/device__Passivation__Material.csv",
+      "value_count": 11,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Passivation",
+      "field": "Deposition_Method",
+      "path": "contracts/vocab/device__Passivation__Deposition_Method.csv",
+      "value_count": 8,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Performance_FPA",
+      "field": "NETD_Definition",
+      "path": "contracts/vocab/device__Performance_FPA__NETD_Definition.csv",
+      "value_count": 2,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Performance_IV",
+      "field": "Light_Condition",
+      "path": "contracts/vocab/device__Performance_IV__Light_Condition.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Performance_IV",
+      "field": "Mechanism",
+      "path": "contracts/vocab/device__Performance_IV__Mechanism.csv",
+      "value_count": 6,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Performance_Noise",
+      "field": "Dominant_Mechanism",
+      "path": "contracts/vocab/device__Performance_Noise__Dominant_Mechanism.csv",
+      "value_count": 5,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Performance_Spectral",
+      "field": "Test_Method",
+      "path": "contracts/vocab/device__Performance_Spectral__Test_Method.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Quality_Tag_Provenance",
+      "field": "Quality_Level",
+      "path": "contracts/vocab/device__Quality_Tag_Provenance__Quality_Level.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Wafer_Source",
+      "field": "Growth_Method",
+      "path": "contracts/vocab/device__Wafer_Source__Growth_Method.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Wafer_Source",
+      "field": "Buffer_Material",
+      "path": "contracts/vocab/device__Wafer_Source__Buffer_Material.csv",
+      "value_count": 3,
+      "open_vocabulary": true
+    },
+    {
+      "domain": "device",
+      "table": "Wafer_Source",
+      "field": "As_grown_Type",
+      "path": "contracts/vocab/device__Wafer_Source__As_grown_Type.csv",
+      "value_count": 4,
+      "open_vocabulary": true
+    }
+  ],
+  "conditional_vocabularies": [
+    {
+      "domain": "material",
+      "table": "Characterization_Others",
+      "field": "Unit",
+      "description": "单位（CV）",
+      "values": null
+    },
+    {
+      "domain": "material",
+      "table": "Equipment",
+      "field": "Equipment_Type",
+      "description": "与 Growth_Method 对应",
+      "values": null
+    },
+    {
+      "domain": "device",
+      "table": "Device_Master",
+      "field": "Junction_Type",
+      "description": "见 Device_Architecture 取值（与之联动）",
+      "values": null
+    },
+    {
+      "domain": "device",
+      "table": "Etching_Process",
+      "field": "Wet_Etchant_System",
+      "description": "若 wet：{Br2/HBr/H2O, Br2/MeOH, Br2/EG, Br2/lactic, HCl/H2O2, I2/HI, other}",
+      "values": null
+    },
+    {
+      "domain": "device",
+      "table": "Junction_Formation",
+      "field": "Implant_Species",
+      "description": "若注入：{B, As, As2, P, In, Sb, other}",
+      "values": null
+    }
+  ],
+  "missing_value_policy": "NA is a review-only sentinel, not a controlled category. CV lists enumerate preferred canonical terms; source-backed new terms may be retained verbatim in open string fields."
+}

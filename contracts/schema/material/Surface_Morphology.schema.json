@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "infrared-extraction/material/Surface_Morphology",
+  "title": "Surface_Morphology (material)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "Sample_ID": {
+      "type": "string",
+      "description": "外键",
+      "x-mysql-type": "VARCHAR(64)",
+      "x-spec-required": true
+    },
+    "AFM_Area_um2": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "AFM 扫描区域（如 10×10）",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false
+    },
+    "RMS_Roughness_nm": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "RMS 粗糙度（nm）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Hillock_Density_cm2": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "丘陵缺陷密度",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Microvoid_Density_cm2": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "微胞缺陷密度",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "EPD_cm2": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "腐蚀坑面密度（cm⁻²；单位是每平方厘米，不是面积cm²）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "EPD_Etchant": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "腐蚀剂（如 Polisser、HBr-Br2）",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false
+    },
+    "Dislocation_Density_TEM_cm2": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "TEM 位错密度",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "XRD_Reflection": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "如 (224)、(004)",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false
+    },
+    "XRD_Geometry": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "{symmetric, asymmetric, GIXRD} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false,
+      "x-controlled-vocabulary": [
+        "symmetric",
+        "asymmetric",
+        "GIXRD"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "XRD_FWHM_arcsec": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "半峰宽（弧秒）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Notes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "—",
+      "x-mysql-type": "TEXT",
+      "x-spec-required": false
+    }
+  },
+  "required": [
+    "Sample_ID"
+  ],
+  "x-source-specification": "碲镉汞材料生长工艺参数抽取规范_v2.0.docx",
+  "x-source-table": "表 12 Surface_Morphology（表面形貌子表）",
+  "x-cardinality": "not_finalized_by_spec"
+}

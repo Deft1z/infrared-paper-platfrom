@@ -1,0 +1,89 @@
+version: v2
+source: contracts/schema/field_registry.json
+policy: >-
+  The LLM returns raw_value and raw_unit. Application code parses the number,
+  normalizes a recognised unit, applies only the explicit formula below, and
+  writes the normalized value to MySQL. Missing, mixed, or ambiguous units are
+  never guessed and must be routed to review.
+normalization:
+  unit_aliases:
+    "μm": um
+    "µm": um
+    "°C": C
+    sec: s
+    second: s
+    seconds: s
+    hour: h
+    hours: h
+  formulas:
+    nm_to_um: "value / 1000"
+    mm_to_um: "value * 1000"
+    um_to_nm: "value * 1000"
+    mm_to_nm: "value * 1000000"
+    s_to_min: "value / 60"
+    h_to_min: "value * 60"
+    s_to_h: "value / 3600"
+    min_to_h: "value / 60"
+    K_to_C: "value - 273.15"
+    C_to_K: "value + 273.15"
+    mV_to_V: "value / 1000"
+    mA_to_A: "value / 1000"
+    uA_to_A: "value / 1000000"
+    nA_to_A: "value / 1000000000"
+    kHz_to_Hz: "value * 1000"
+    MHz_to_Hz: "value * 1000000"
+    GHz_to_Hz: "value * 1000000000"
+    keV_to_eV: "value * 1000"
+    mW_to_W: "value / 1000"
+    mTorr_to_Torr: "value / 1000"
+    mbar_to_Torr: "value * 0.750061683"
+    Pa_to_Torr: "value / 133.322368"
+rules:
+  - field_pattern: "*.Buffer_Thickness_um"
+    target_unit: um
+    accepted_units: {um: identity, nm: nm_to_um, mm: mm_to_um}
+  - field_pattern: "*.Deox_Time_min"
+    target_unit: min
+    accepted_units: {min: identity, h: h_to_min, s: s_to_min}
+  - field_pattern: "*.Growth_Time_min"
+    target_unit: min
+    accepted_units: {min: identity, h: h_to_min, s: s_to_min}
+  - field_pattern: "*.Diffusion_Time_min"
+    target_unit: min
+    accepted_units: {min: identity, h: h_to_min, s: s_to_min}
+  - field_pattern: "*.Duration_h"
+    target_unit: h
+    accepted_units: {h: identity, min: min_to_h, s: s_to_h}
+  - field_pattern: "*.RMS_Roughness_nm"
+    target_unit: nm
+    accepted_units: {nm: identity, um: um_to_nm, mm: mm_to_nm}
+  - field_pattern: "*.Thickness_nm"
+    target_unit: nm
+    accepted_units: {nm: identity, um: um_to_nm, mm: mm_to_nm}
+  - field_pattern: "*.Thickness_um"
+    target_unit: um
+    accepted_units: {um: identity, nm: nm_to_um, mm: mm_to_um}
+  - field_pattern: "*.Temperature_C"
+    target_unit: C
+    accepted_units: {C: identity, K: K_to_C}
+  - field_pattern: "*.Test_Temperature_K"
+    target_unit: K
+    accepted_units: {K: identity, C: C_to_K}
+  - field_pattern: "*.Cutoff_Wavelength_um"
+    target_unit: um
+    accepted_units: {um: identity, nm: nm_to_um, mm: mm_to_um}
+  - field_pattern: "*.Wavelength_um"
+    target_unit: um
+    accepted_units: {um: identity, nm: nm_to_um, mm: mm_to_um}
+  - field_pattern: "*.Composition_x"
+    target_unit: dimensionless
+    accepted_units: {"1": identity, fraction: identity, dimensionless: identity}
+  - field_pattern: "*.Confidence"
+    target_unit: dimensionless
+    accepted_units: {"1": identity, dimensionless: identity}
+notes:
+  - Field patterns are fully qualified at runtime as <domain>.<table>.<field>.
+  - Numeric field suffixes with an unambiguous physical dimension use the same
+    explicit formulas in the local normalizer (V, A, Hz, eV, W, Torr and length/time suffixes).
+  - Values with mixed units, ranges, inequalities, or ambiguous dimensions are
+    preserved as raw candidates and routed to review.

@@ -1,0 +1,19 @@
+version: v1
+source: contracts/schema/field_registry.json
+material:
+  Literature_Meta: one_per_LIT_ID
+  Sample_Master: one_to_many_from_Literature_Meta
+  Anneal: one_to_many_by_Sample_ID_and_Step
+  default_child_tables: cardinality_pending_spec_confirmation
+device:
+  Literature_Meta: one_per_LIT_ID
+  Device_Master: one_to_many_from_Literature_Meta
+  Etching_Process: one_to_many_by_Device_ID_and_Step_No
+  Passivation: one_to_many_by_Device_ID_and_Layer_No
+  Metallization: one_to_many_by_Device_ID_and_Layer_No
+  Anti_Reflection: one_to_many_by_Device_ID_and_Layer_No
+  Anneal_Device: one_to_many_by_Device_ID_and_Step
+  Performance_IV: one_to_many_measurement_points
+  Performance_Spectral: one_to_many_measurement_points
+  Characterization_Others: one_to_many_measurement_records
+  default_child_tables: cardinality_pending_spec_confirmation

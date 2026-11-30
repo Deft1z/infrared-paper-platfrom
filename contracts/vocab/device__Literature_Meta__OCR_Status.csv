@@ -1,0 +1,4 @@
+"code","zh","en","definition","since_version"
+"native","","","{native, ocr_clean, ocr_dirty}","v1"
+"ocr_clean","","","{native, ocr_clean, ocr_dirty}","v1"
+"ocr_dirty","","","{native, ocr_clean, ocr_dirty}","v1"

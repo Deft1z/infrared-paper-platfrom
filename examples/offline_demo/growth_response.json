@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "paper_id": "demo-cedar",
+  "task_id": "T01",
+  "task_type": "material_growth",
+  "claims": [
+    {
+      "claim_id": "C01",
+      "owner_entity_id": "S01",
+      "record_key": "Cedar-7",
+      "concept": "material.sample_master.growth_method",
+      "status": "asserted",
+      "raw_value": "molecular beam epitaxy (MBE)",
+      "value": "MBE",
+      "source_state": "original_experiment",
+      "evidence_refs": [2],
+      "confidence": 1
+    }
+  ],
+  "entity_revision_proposals": [],
+  "unresolved": []
+}

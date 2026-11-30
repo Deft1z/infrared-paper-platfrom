@@ -1,0 +1,12 @@
+{
+  "provider": "openai-compatible",
+  "api_key_env": "DEEPSEEK_API_KEY",
+  "base_url": "https://api.deepseek.com",
+  "model": "deepseek-flash",
+  "timeout_seconds": 180,
+  "max_tokens": 32768,
+  "thinking": true,
+  "reasoning_effort": "max",
+  "image_detail": "original",
+  "max_attempts": 2
+}

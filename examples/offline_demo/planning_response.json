@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "paper_id": "demo-cedar",
+  "scope": "original_experiment",
+  "source_state": "original_experiment",
+  "scope_evidence_ids": ["EV-1340310ad2ba06567e53", "EV-75a0011d058d8f7dbddf"],
+  "domains": {
+    "material_growth": true,
+    "material_characterization": false,
+    "device_fabrication": false,
+    "device_performance": false
+  },
+  "entities": {
+    "samples": [
+      {
+        "temp_id": "S01",
+        "aliases": ["Cedar-7"],
+        "description": "A synthetic example of one named HgCdTe sample.",
+        "evidence_ids": ["EV-75a0011d058d8f7dbddf"],
+        "entity_status": "explicit",
+        "object_type": "material_sample",
+        "inclusion_status": "include",
+        "source_state": "original_experiment",
+        "source_state_evidence_ids": ["EV-75a0011d058d8f7dbddf"]
+      }
+    ],
+    "devices": []
+  },
+  "relations": [],
+  "tasks": [
+    {
+      "task_id": "T01",
+      "task_type": "material_growth",
+      "entity_ids": ["S01"],
+      "target_tables": ["material.Sample_Master"],
+      "evidence_ids": ["EV-75a0011d058d8f7dbddf"],
+      "rationale": "The methods sentence identifies the growth method of Cedar-7.",
+      "status": "recommended"
+    }
+  ],
+  "unresolved": []
+}

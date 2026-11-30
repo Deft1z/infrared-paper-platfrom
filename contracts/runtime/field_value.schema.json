@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "field_value.schema.json",
+  "title": "Evidence-grounded extracted field",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "raw_value", "raw_unit", "normalized_value", "normalized_unit", "evidence_ids", "confidence"],
+  "properties": {
+    "status": {"enum": ["asserted", "not_reported", "uncertain", "conflict"]},
+    "evidence_type": {"enum": ["text", "table", "figure_caption", "figure_text", "figure_estimate", "derived", "mixed", "unknown"]},
+    "source_state": {"enum": ["original_experiment", "review_background", "cited_literature", "simulation", "design_target", "uncertain"]},
+    "source_state_reason": {"type": ["string", "null"]},
+    "source_row_id": {"type": ["string", "null"]},
+    "review_status": {"enum": ["unreviewed", "needs_review", "reviewed", "accepted", "rejected"]},
+    "raw_value": {"type": ["string", "null"]},
+    "raw_unit": {"type": ["string", "null"]},
+    "normalized_value": {"type": ["string", "number", "integer", "boolean", "array", "null"]},
+    "normalized_unit": {"type": ["string", "null"]},
+    "evidence_ids": {"type": "array", "items": {"type": "string", "pattern": "^EV-"}, "uniqueItems": true},
+    "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "missing_reason": {"type": ["string", "null"]},
+    "normalization_note": {"type": ["string", "null"]},
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["raw_value", "evidence_ids"],
+        "properties": {
+          "raw_value": {"type": "string"},
+          "raw_unit": {"type": ["string", "null"]},
+          "evidence_ids": {"type": "array", "items": {"type": "string", "pattern": "^EV-"}, "minItems": 1, "uniqueItems": true}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"status": {"const": "asserted"}}}, "then": {"properties": {"evidence_ids": {"minItems": 1}, "confidence": {"type": "number"}}}},
+    {"if": {"properties": {"status": {"const": "not_reported"}}}, "then": {"required": ["missing_reason"], "properties": {"raw_value": {"type": "null"}, "normalized_value": {"type": "null"}, "evidence_ids": {"maxItems": 0}}}},
+    {"if": {"properties": {"status": {"const": "conflict"}}}, "then": {"required": ["candidates"], "properties": {"normalized_value": {"type": "null"}, "candidates": {"minItems": 2}}}}
+  ]
+}

@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "infrared-extraction/device/Etching_Process",
+  "title": "Etching_Process (device)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "Device_ID": {
+      "type": "string",
+      "description": "外键",
+      "x-mysql-type": "VARCHAR(64)",
+      "x-spec-required": true
+    },
+    "Step_No": {
+      "type": "integer",
+      "description": "本器件腐蚀序号（1,2,3…）",
+      "x-mysql-type": "INT",
+      "x-spec-required": true
+    },
+    "Etch_Type": {
+      "type": "string",
+      "description": "{wet, dry_RIE, dry_ICP, dry_ECR, IBE, CAIBE, ALE} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": true,
+      "x-controlled-vocabulary": [
+        "wet",
+        "dry_RIE",
+        "dry_ICP",
+        "dry_ECR",
+        "IBE",
+        "CAIBE",
+        "ALE"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Purpose": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "{mesa, isolation_trench, via, surface_clean, polish} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false,
+      "x-controlled-vocabulary": [
+        "mesa",
+        "isolation_trench",
+        "via",
+        "surface_clean",
+        "polish"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Mask_Material": {
+      "type": "string",
+      "description": "{photoresist, SiO2, SiN, Ni, Cr, Al, Ti, multi-layer, none} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": true,
+      "x-controlled-vocabulary": [
+        "photoresist",
+        "SiO2",
+        "SiN",
+        "Ni",
+        "Cr",
+        "Al",
+        "Ti",
+        "multi-layer",
+        "none"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Mask_Thickness_nm": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "掩模厚度（nm）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Wet_Etchant_System": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "若 wet：{Br2/HBr/H2O, Br2/MeOH, Br2/EG, Br2/lactic, HCl/H2O2, I2/HI, other}",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false
+    },
+    "Wet_Etchant_Composition": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "完整配比（如 Br2:HBr:H2O=1:20:100）",
+      "x-mysql-type": "TEXT",
+      "x-spec-required": false
+    },
+    "Wet_Etch_Temp_C": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "腐蚀温度（°C）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Wet_Etch_Time_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "腐蚀时间（s）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Dry_Gas_Mix": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "干法气体混合（如 CH4:H2:Ar=1:10:5 sccm）",
+      "x-mysql-type": "TEXT",
+      "x-spec-required": false
+    },
+    "Dry_Total_Flow_sccm": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "总气体流量（sccm）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Chamber_Pressure_mTorr": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "腔体压力（mTorr）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "RF_Power_W": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "RF 功率（W）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "ICP_Power_W": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "ICP 源功率（W）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "DC_Bias_V": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "自偏压/直流偏压（V）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Substrate_Temp_C": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "样品台温度（°C）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Ion_Energy_eV": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "若 IBE/CAIBE：离子能量（eV）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Ion_Beam_Current_mA": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "离子束流（mA）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Etch_Rate_nm_per_min": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "腐蚀速率（nm/min）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Selectivity_to_Mask": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "对掩模选择比（数值或文本 >5:1）",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false
+    },
+    "Selectivity_to_Stop": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "对停止层选择比",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false
+    },
+    "Endpoint_Detection": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "{OES, laser_interferometry, time, none} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false,
+      "x-controlled-vocabulary": [
+        "OES",
+        "laser_interferometry",
+        "time",
+        "none"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Sidewall_Profile": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "{vertical, positive_taper, negative_taper, undercut, microtrench, scalloped} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false,
+      "x-controlled-vocabulary": [
+        "vertical",
+        "positive_taper",
+        "negative_taper",
+        "undercut",
+        "microtrench",
+        "scalloped"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Sidewall_Angle_deg": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "侧壁角（°）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Mesa_Height_um": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "若刻蚀台面：台面高度（μm）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Damage_Repair": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "{none, anneal, wet_dip, plasma_treatment} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "TEXT",
+      "x-spec-required": false,
+      "x-controlled-vocabulary": [
+        "none",
+        "anneal",
+        "wet_dip",
+        "plasma_treatment"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Equipment_Model": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "如 Oxford PlasmaPro 100 ICP",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false
+    },
+    "Notes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "如终点检测细节、去胶方式",
+      "x-mysql-type": "TEXT",
+      "x-spec-required": false
+    }
+  },
+  "required": [
+    "Device_ID",
+    "Step_No",
+    "Etch_Type",
+    "Mask_Material"
+  ],
+  "x-source-specification": "碲镉汞红外探测器器件工艺参数抽取规范_v2.0.docx",
+  "x-source-table": "表 5 Etching_Process（腐蚀工艺）",
+  "x-cardinality": "one_to_many_explicit_or_measurement_points"
+}

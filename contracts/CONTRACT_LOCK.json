@@ -1,0 +1,53 @@
+{
+  "lock_version": "2026-11-30-open-vocab-bilingual-growth",
+  "status": "frozen_for_implementation",
+  "production_ready": false,
+  "authority": "MySQL DDL, table JSON Schemas, controlled vocabularies, and deterministic rule configuration",
+  "included_directories": [
+    "contracts/database",
+    "contracts/schema",
+    "contracts/vocab",
+    "contracts/rules"
+  ],
+  "excluded_directories": [
+    "contracts/audit"
+  ],
+  "hash_algorithm": "sha256 of sorted '<file_sha256>  <contracts-relative-path>\\n' entries; aggregate uses database, schema, vocab, rules in that order",
+  "sections": {
+    "database": {
+      "file_count": 3,
+      "sha256": "90515f1d462790c1e6edbc107a7de0cdb6f521c459ff718efed083e8a6bd1149"
+    },
+    "schema": {
+      "file_count": 37,
+      "sha256": "7c5e06963cfcacbfd7f767e2884bc7d854d5bb72680e1fda91c74a4cbbd25a89"
+    },
+    "vocab": {
+      "file_count": 88,
+      "sha256": "0413b4d90e5c3ca49d4df7c9aeee625b9afffdd430f36f97ec0afcb2f831d962"
+    },
+    "rules": {
+      "file_count": 7,
+      "sha256": "c87a86b0b9c89080d0517e890abcacbe6b5cfc4fa67f90cc4753f0bc5729d0f4"
+    }
+  },
+  "total_file_count": 135,
+  "aggregate_sha256": "e967691fcdc67ff57e071124342849bd52da6d2ba0ffa66b97ed80144fe3074b",
+  "extraction_boundary": {
+    "approved_table_count": 35,
+    "material_table_count": 16,
+    "device_table_count": 19,
+    "database_generated_fields": [
+      "Record_ID"
+    ],
+    "llm_must_not_output_database_generated_fields": true,
+    "normative_field_count": 449,
+    "runtime_extension_field_count": 0
+  },
+  "known_blocking_contract_gaps": [
+    "Five conditional controlled-vocabulary mappings remain unresolved",
+    "Conditional unit/parameter mappings and QE percentage storage convention require domain approval; unknown values remain review-only",
+    "MySQL 8.0 server-side bootstrap and constraint tests have not run"
+  ],
+  "change_policy": "Any included-file change requires a new lock_version, regenerated hashes, a reason in contracts/audit, and a contract audit before publication."
+}

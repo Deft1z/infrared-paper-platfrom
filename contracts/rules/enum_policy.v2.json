@@ -1,0 +1,135 @@
+{
+  "version": "enum-policy-v4-bilingual-growth-2026-11-30",
+  "missing_sentinel": "NA",
+  "missing_claim_behavior": "omit_claim_until_local_completeness_projection",
+  "unknown_explicit_value_behavior": "retain_verbatim_in_candidate_field_and_flag_vocab_extension_candidate",
+  "ambiguous_value_behavior": "unresolved.cv_unmapped",
+  "forbidden_fallback_values": [
+    "",
+    "other",
+    "unspecified",
+    "unspecifed",
+    "unknown",
+    "unk",
+    "n/a",
+    "na",
+    "not reported",
+    "not specified",
+    "not mentioned",
+    "未提及",
+    "未报告",
+    "未说明",
+    "未知"
+  ],
+  "alias_matching": "field-scoped exact match after case and separator normalization; accept a parenthesized equivalent only when both names independently resolve to the same value",
+  "aliases": {
+    "material.Sample_Master.Growth_Method": {
+      "MBE": [
+        "分子束外延",
+        "molecular beam epitaxy",
+        "molecular-beam epitaxy",
+        "molecular beam epitaxial growth",
+        "molecular-beam epitaxial growth"
+      ],
+      "LPE": [
+        "液相外延",
+        "liquid phase epitaxy",
+        "liquid-phase epitaxy",
+        "liquid phase epitaxial growth",
+        "liquid-phase epitaxial growth"
+      ],
+      "MOCVD": [
+        "metalorganic chemical vapor deposition",
+        "metal-organic chemical vapor deposition",
+        "metalorganic chemical vapour deposition",
+        "metal-organic chemical vapour deposition",
+        "metalorganic vapor phase epitaxy",
+        "metal-organic vapor phase epitaxy",
+        "metalorganic vapour phase epitaxy",
+        "metal-organic vapour phase epitaxy",
+        "MOVPE",
+        "OMVPE"
+      ],
+      "ISOVPE": [
+        "isothermal vapor phase epitaxy",
+        "isothermal vapor-phase epitaxy",
+        "isothermal vapour phase epitaxy",
+        "isothermal vapour-phase epitaxy"
+      ],
+      "HWE": [
+        "hot wall epitaxy",
+        "hot-wall epitaxy"
+      ],
+      "Bridgman": [
+        "Bridgman growth",
+        "Bridgman method"
+      ],
+      "THM": [
+        "traveling heater method",
+        "travelling heater method",
+        "traveling-heater method",
+        "travelling-heater method"
+      ],
+      "Zone_Melting": [
+        "zone melting",
+        "modified zone melting"
+      ]
+    },
+    "device.Wafer_Source.Growth_Method": {
+      "MBE": [
+        "分子束外延",
+        "molecular beam epitaxy",
+        "molecular-beam epitaxy",
+        "molecular beam epitaxial growth",
+        "molecular-beam epitaxial growth"
+      ],
+      "LPE": [
+        "液相外延",
+        "liquid phase epitaxy",
+        "liquid-phase epitaxy",
+        "liquid phase epitaxial growth",
+        "liquid-phase epitaxial growth"
+      ],
+      "MOCVD": [
+        "metalorganic chemical vapor deposition",
+        "metal-organic chemical vapor deposition",
+        "metalorganic chemical vapour deposition",
+        "metal-organic chemical vapour deposition",
+        "metalorganic vapor phase epitaxy",
+        "metal-organic vapor phase epitaxy",
+        "metalorganic vapour phase epitaxy",
+        "metal-organic vapour phase epitaxy",
+        "MOVPE",
+        "OMVPE"
+      ],
+      "Bulk": [
+        "bulk growth",
+        "bulk-grown",
+        "bulk grown"
+      ]
+    },
+    "material.Bulk_Growth.Bulk_Method": {
+      "Bridgman_vertical": [
+        "vertical Bridgman",
+        "vertical Bridgman method",
+        "vertical Bridgman growth"
+      ],
+      "Bridgman_horizontal": [
+        "horizontal Bridgman",
+        "horizontal Bridgman method",
+        "horizontal Bridgman growth"
+      ],
+      "THM": [
+        "traveling heater method",
+        "travelling heater method",
+        "traveling-heater method",
+        "travelling-heater method"
+      ]
+    }
+  },
+  "projection_notes": {
+    "NA": "All controlled string fields accept uppercase NA only after local field-level review confirms not_reported, not_applicable, or a reviewed ambiguous_value decision with reason and evidence. It is never a model-generated claim.",
+    "candidate_values": "Field-scoped exact aliases map to canonical terms. Any other explicit source-backed term is retained verbatim in its target field and also flagged as unresolved.vocab_extension_candidate for vocabulary review; it is never collapsed to other or NA.",
+    "pending": "source_incomplete, unreadable, and pending_review remain null and must not be projected to NA."
+  }
+}

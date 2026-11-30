@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task_request.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "paper_id", "task_id", "task_type", "entity_ids", "entities", "target_tables", "table_contracts", "evidence_blocks", "unit_policy", "contract_versions"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "paper_id": {"type": "string"},
+    "task_id": {"type": "string"},
+    "task_type": {"enum": ["literature_scope", "material_growth", "material_characterization", "device_fabrication", "device_performance", "field_repair"]},
+    "entity_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "entities": {"type": "array", "items": {"type": "object"}},
+    "target_tables": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "task_context": {"type": "object"},
+    "table_contracts": {"type": "object", "additionalProperties": {"type": "object"}},
+    "evidence_blocks": {"type": "array", "items": {"type": "object"}, "minItems": 1},
+    "unit_policy": {"type": "string"},
+    "contract_versions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["business_contract", "runtime_contract"],
+      "properties": {"business_contract": {"type": "string"}, "runtime_contract": {"type": "string"}}
+    }
+  }
+}

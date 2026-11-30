@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "infrared-extraction/material/MOCVD_Growth",
+  "title": "MOCVD_Growth (material)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "Sample_ID": {
+      "type": "string",
+      "description": "外键",
+      "x-mysql-type": "VARCHAR(64)",
+      "x-spec-required": true
+    },
+    "Reactor_Type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "{horizontal, vertical, IMP} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false,
+      "x-controlled-vocabulary": [
+        "horizontal",
+        "vertical",
+        "IMP"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Hg_Source_Type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "{elemental, DMHg} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false,
+      "x-controlled-vocabulary": [
+        "elemental",
+        "DMHg"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Te_Source": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "{DMTe, DETe, DiPTe} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false,
+      "x-controlled-vocabulary": [
+        "DMTe",
+        "DETe",
+        "DiPTe"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Cd_Source": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "{DMCd, DECd} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false,
+      "x-controlled-vocabulary": [
+        "DMCd",
+        "DECd"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Carrier_Gas": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "{H2, N2, He} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false,
+      "x-controlled-vocabulary": [
+        "H2",
+        "N2",
+        "He"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Reactor_Pressure_Torr": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "反应室压强",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Growth_Temp_C": {
+      "type": "number",
+      "description": "生长温度",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": true
+    },
+    "VI_II_Ratio": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "VI/II 摩尔比",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Hg_Partial_Pressure_atm": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Hg 分压",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Source_Flow_Rate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "总流量与各源流量（含单位）",
+      "x-mysql-type": "TEXT",
+      "x-spec-required": false
+    },
+    "Growth_Time_min": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "生长时间",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "IMP_Period_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "若 IMP 工艺，CdTe/HgTe 周期长度",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    }
+  },
+  "required": [
+    "Sample_ID",
+    "Growth_Temp_C"
+  ],
+  "x-source-specification": "碲镉汞材料生长工艺参数抽取规范_v2.0.docx",
+  "x-source-table": "表 5 MOCVD_Growth（MOCVD 工艺子表）",
+  "x-cardinality": "not_finalized_by_spec"
+}

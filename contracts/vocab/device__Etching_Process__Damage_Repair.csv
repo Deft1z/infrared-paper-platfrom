@@ -1,0 +1,5 @@
+"code","zh","en","definition","since_version"
+"none","","","{none, anneal, wet_dip, plasma_treatment, other}","v1"
+"anneal","","","{none, anneal, wet_dip, plasma_treatment, other}","v1"
+"wet_dip","","","{none, anneal, wet_dip, plasma_treatment, other}","v1"
+"plasma_treatment","","","{none, anneal, wet_dip, plasma_treatment, other}","v1"

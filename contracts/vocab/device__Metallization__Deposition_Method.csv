@@ -1,0 +1,6 @@
+"code","zh","en","definition","since_version"
+"thermal_evap","","","{thermal_evap, e-beam_evap, sputter, electroplating, lift-off, other}","v1"
+"e-beam_evap","","","{thermal_evap, e-beam_evap, sputter, electroplating, lift-off, other}","v1"
+"sputter","","","{thermal_evap, e-beam_evap, sputter, electroplating, lift-off, other}","v1"
+"electroplating","","","{thermal_evap, e-beam_evap, sputter, electroplating, lift-off, other}","v1"
+"lift-off","","","{thermal_evap, e-beam_evap, sputter, electroplating, lift-off, other}","v1"

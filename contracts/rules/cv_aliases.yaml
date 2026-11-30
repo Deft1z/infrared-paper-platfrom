@@ -1,0 +1,14 @@
+version: v1
+source: user-approved contract amendment 2026-09-27
+mappings:
+  - field: material.Sample_Master.Growth_Method
+    canonical_value: Zone_Melting
+    accepted_source_phrases:
+      - zone melting
+      - modified zone melting
+    matching_policy: >-
+      Apply only when the paper explicitly identifies the target HgCdTe sample's
+      growth method using one of these phrases. Preserve the exact source phrase
+      and locator as raw evidence. Do not infer this mapping from Bridgman, THM,
+      SSR, floating-zone, zone refining, or other similar terminology without
+      separate approval.

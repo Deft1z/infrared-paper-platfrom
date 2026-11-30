@@ -1,0 +1,5 @@
+"code","zh","en","definition","since_version"
+"streaky","","","{streaky, spotty, mixed, none}","v1"
+"spotty","","","{streaky, spotty, mixed, none}","v1"
+"mixed","","","{streaky, spotty, mixed, none}","v1"
+"none","","","{streaky, spotty, mixed, none}","v1"

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://infrared-extraction.local/contracts/runtime/vision-analysis.schema.json",
+  "title": "Figure vision analysis",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["figure_type", "axis", "legends", "explicit_values", "curve_observations", "readability"],
+  "properties": {
+    "figure_type": {"type": ["string", "null"]},
+    "axis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x_label", "y_label", "x_scale", "y_scale"],
+      "properties": {
+        "x_label": {"type": ["string", "null"]},
+        "y_label": {"type": ["string", "null"]},
+        "x_scale": {"type": ["string", "null"]},
+        "y_scale": {"type": ["string", "null"]}
+      }
+    },
+    "legends": {"type": "array", "items": {"type": "string"}},
+    "explicit_values": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "unit", "meaning", "condition", "source"],
+        "properties": {
+          "value": {"type": "string"},
+          "unit": {"type": ["string", "null"]},
+          "meaning": {"type": "string"},
+          "condition": {"type": ["string", "null"]},
+          "source": {"type": "string", "enum": ["image_text", "caption", "axis_tick"]}
+        }
+      }
+    },
+    "curve_observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["curve", "observation", "approximate"],
+        "properties": {
+          "curve": {"type": ["string", "null"]},
+          "observation": {"type": "string"},
+          "approximate": {"type": "boolean", "const": true}
+        }
+      }
+    },
+    "readability": {"type": ["string", "null"], "enum": ["high", "medium", "low", null]}
+  }
+}

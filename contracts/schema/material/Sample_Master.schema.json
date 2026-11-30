@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "infrared-extraction/material/Sample_Master",
+  "title": "Sample_Master (material)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "Sample_ID": {
+      "type": "string",
+      "description": "唯一样品编号",
+      "x-mysql-type": "VARCHAR(64)",
+      "x-spec-required": true
+    },
+    "LIT_ID": {
+      "type": "string",
+      "description": "外键 → Literature_Meta",
+      "x-mysql-type": "VARCHAR(64)",
+      "x-spec-required": true
+    },
+    "Sample_Alias": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "原文样品名/编号",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false
+    },
+    "Growth_Method": {
+      "type": "string",
+      "description": "{MBE, LPE, MOCVD, ISOVPE, HWE, Bridgman, THM, SSR, Zone_Melting}. Map explicit 'zone melting' or 'modified zone melting' to Zone_Melting and preserve the raw phrase; do not map by similarity to Bridgman, THM, or SSR. Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": true,
+      "x-controlled-vocabulary": [
+        "MBE",
+        "LPE",
+        "MOCVD",
+        "ISOVPE",
+        "HWE",
+        "Bridgman",
+        "THM",
+        "SSR",
+        "Zone_Melting"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Material_Form": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "{epi-layer, bulk, wafer-as-substrate} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false,
+      "x-controlled-vocabulary": [
+        "epi-layer",
+        "bulk",
+        "wafer-as-substrate"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Substrate_Material": {
+      "type": "string",
+      "description": "{CdZnTe, CdTe, GaAs, Si, Ge, GaSb, sapphire} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": true,
+      "x-controlled-vocabulary": [
+        "CdZnTe",
+        "CdTe",
+        "GaAs",
+        "Si",
+        "Ge",
+        "GaSb",
+        "sapphire"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Substrate_Orientation": {
+      "type": "string",
+      "description": "如 (211)B、(100)、(111)A，含偏角",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": true
+    },
+    "Substrate_Vendor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "衬底厂家或来源",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false
+    },
+    "Buffer_Material": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "{CdTe, ZnTe, none} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false,
+      "x-controlled-vocabulary": [
+        "CdTe",
+        "ZnTe",
+        "none"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Buffer_Thickness_um": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "缓冲层厚度（μm）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Total_Thickness_um": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "样品整体或晶锭总厚度（μm）；不用于单个命名功能层厚度",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Layer_Thickness_um": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Sample_Master所代表的单个材料层厚度（μm），如HgCdTe外延层；不包括衬底、缓冲层或其它层。每行只表示一个有证据支持的层。",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "Composition_x": {
+      "type": "number",
+      "description": "Cd 摩尔分数（0–1）",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": true
+    },
+    "x_Method": {
+      "type": "string",
+      "description": "{FTIR, PL, SIMS, EDS, XRD, calc} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": true,
+      "x-controlled-vocabulary": [
+        "FTIR",
+        "PL",
+        "SIMS",
+        "EDS",
+        "XRD",
+        "calc"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "x_Wavelength_um": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "若 x 来自 FTIR/PL 截止波长",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "x_Uncertainty": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "原文给出的 ± 值",
+      "x-mysql-type": "DOUBLE",
+      "x-spec-required": false
+    },
+    "x_Position": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "{surface, mid, interface, average} Explicit source terms outside this controlled list are retained verbatim; only uppercase NA is the reviewed missing-value sentinel.",
+      "x-mysql-type": "VARCHAR(255)",
+      "x-spec-required": false,
+      "x-controlled-vocabulary": [
+        "surface",
+        "mid",
+        "interface",
+        "average"
+      ],
+      "x-missing-value-sentinel": "NA",
+      "x-missing-value-reasons": [
+        "not_reported",
+        "not_applicable",
+        "ambiguous_value"
+      ],
+      "x-out-of-vocabulary-policy": "retain the exact source-backed term in this field and flag unresolved.vocab_extension_candidate for vocabulary review",
+      "x-open-vocabulary": true,
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*(?:|[oO][tT][hH][eE][rR]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][eE][dD]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK]|[nN]/[aA]|[nN][oO][tT][\\s_-]+[rR][eE][pP][oO][rR][tT][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[mM][eE][nN][tT][iI][oO][nN][eE][dD]|na|Na|nA)\\s*$"
+      }
+    },
+    "Annealed": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "true/false（与表 9 联动）",
+      "x-mysql-type": "TINYINT(1)",
+      "x-spec-required": false
+    },
+    "Doped": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "true/false（与表 8 联动）",
+      "x-mysql-type": "TINYINT(1)",
+      "x-spec-required": false
+    },
+    "Free_Text_Summary": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "200 字内摘要，便于 embedding 检索",
+      "x-mysql-type": "TEXT",
+      "x-spec-required": false
+    },
+    "Notes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "其他说明",
+      "x-mysql-type": "TEXT",
+      "x-spec-required": false
+    }
+  },
+  "required": [
+    "Sample_ID",
+    "LIT_ID",
+    "Growth_Method",
+    "Substrate_Material",
+    "Substrate_Orientation",
+    "Composition_x",
+    "x_Method"
+  ],
+  "x-source-specification": "碲镉汞材料生长工艺参数抽取规范_v2.0.docx",
+  "x-source-table": "表 2 Sample_Master（样品主表）",
+  "x-cardinality": "one_to_many_from_literature"
+}

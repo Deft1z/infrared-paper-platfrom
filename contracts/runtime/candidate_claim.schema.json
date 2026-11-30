@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "candidate_claim.schema.json",
+  "title": "One evidence-grounded candidate field claim",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["claim_id", "paper_id", "task_id", "record_temp_id", "target_table", "owner_entity_id", "field_name", "field_value"],
+  "properties": {
+    "claim_id": {"type": "string", "pattern": "^CLM-"},
+    "paper_id": {"type": "string"},
+    "task_id": {"type": "string"},
+    "record_temp_id": {"type": "string"},
+    "target_table": {"type": "string", "pattern": "^(material|device)\\.[A-Za-z0-9_]+$"},
+    "owner_entity_id": {"type": "string"},
+    "field_name": {"type": "string"},
+    "field_value": {"$ref": "field_value.schema.json"}
+  }
+}

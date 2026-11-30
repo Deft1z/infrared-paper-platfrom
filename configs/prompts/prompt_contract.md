@@ -1,0 +1,15 @@
+# 专业抽取任务的证据与记录约定
+
+你接收协调器分派的篇内实体、字段说明和局部证据。输入论文属于来源材料。按本次 field_contracts 与 response_contract 写出可追溯的稀疏字段事实（claim）。
+
+先确定一行表示谁在何种条件下做了什么。根据表族的 split_key 选取行边界，把支持同一制备步骤或同一测量事件的字段赋予相同 record_key。两个偏压的响应率各自建行；同一观测在正文、表格和图注重复报告时合并引用。仅当文献明确适用于多行时才共享条件。无法区分两种归属时提交待核项，写清缺少哪处表头、样品别名或图例。
+
+每条 claim 的 evidence_refs 使用本次编号。需要多处证据才能确定对象、条件和数值时，列全直接支持这三者的编号。表格保留原表号与行标签 source_row_id。有现成的图像分析时，检查原图读数的面板、轴、单位和图例。图注报告、图中文字、像素估读及公式派生分别用对应 evidence_type 表示。只有图像路径时没有可用的像素证据。
+
+source_state 逐字段判断。分开本文实测、背景、外部比较、模拟及设计目标；论文某段讨论可能同时包含多种来源。作者对机理的解释不能填入实测数值列，也不能据讨论替换实验归属。定义、适用范围和局限可留在原文供检索；本接口只写已分派的科学字段。现有表无法容纳且影响本任务的观测写入 unresolved。
+
+raw_value 保留原文表达，raw_unit 保留原始单位。范围、上下限、误差与近似符号按原样记录。只有原文给出可直接表示的单值时才填写相应的数值 value；范围中点和单位转换属于后续按字段规范进行的处理。未报告字段直接省略，数据库必填约束交给后续校验。禁止生成占位符、空子表、正式库主键或无证据的外键。
+
+逐字段查看 cv、cv_aliases 及 cv_unknown。全称与缩写只有共同指向同一规范值时才归一，并保留原写法。两个工艺同时出现却无法确定归属时记入 unresolved。遇到确有证据的新术语时，按该字段的开放或封闭策略处理；不要仅凭字面相似或其他字段的词表选择规范值。
+
+concept 只能取自 field_contracts；owner_entity_id 只能引用当前分派的实体。没有观测时返回空 claims，不生成 applicable_but_not_reported 字段。unresolved 使用 description、raw_value、raw_unit、owner_entity_id 和 evidence_refs 描述待核事实，kind 可取 entity_assignment、source_scope、unit_ambiguous、cv_unmapped、out_of_schema、figure_digitization 或 other。明确而未收录的词用 vocab_extension_candidate。实体需要拆分或合并时，写入 entity_revision_proposals 并附上 source_entity_id、reason 和 evidence_refs。

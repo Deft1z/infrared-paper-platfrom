@@ -1,0 +1,9 @@
+{
+  "provider": "zhipu",
+  "base_url": "https://open.bigmodel.cn/api/paas/v4",
+  "model": "glm-5.3-flash",
+  "api_key_env": "ZHIPU_API_KEY",
+  "thinking": "enabled",
+  "supports_images": true,
+  "notes": "Do not put the API key in this file. Set ZHIPU_API_KEY in the local environment."
+}

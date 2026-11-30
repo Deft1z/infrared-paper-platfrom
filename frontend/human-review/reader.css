@@ -1,0 +1,41 @@
+:root{font-family:"Inter","Segoe UI","Microsoft YaHei",sans-serif;--ink:#172f34;--teal:#08665e;--line:#d5ddd8;color:var(--ink);background:#eff2ef}
+header{display:flex;align-items:center;gap:18px;height:52px;background:#153b3c;padding:0 24px}
+header h1{font-size:19px;font-weight:600;letter-spacing:.025em}
+header p{margin:0;font-size:13px}.header-rule{height:16px;width:1px;background:#688985}
+main.workspace{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);gap:12px;height:calc(100dvh - 52px);padding:12px;max-width:1940px}
+.reader-pane,.inspection-pane{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid var(--line);background:#fff;border-radius:7px;overflow:hidden}
+.reader-pane{background:#fffefb}
+.pane-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;padding:10px 16px;border-bottom:1px solid var(--line);background:#fafbf8;min-height:57px}
+.pane-bar h2{font-size:16px;white-space:nowrap;margin:0 auto 0 0}
+.pane-bar .chapter-picker{display:flex;align-items:center;gap:7px;min-width:0;max-width:67%;color:#546761;font-size:13px;white-space:nowrap}
+.chapter-picker select{max-width:100%;min-width:0;flex:1;text-overflow:ellipsis}
+button,select,a.action{border-radius:4px;font-size:13px}
+.pane-bar button{border-color:transparent;background:transparent;font-weight:600;font-size:14px}
+.pane-bar button.active{color:var(--teal);border-color:#bbd5cf;background:#e6f1ed}
+#summary{font-size:12px;margin-left:auto}
+#source{flex:1;height:auto;min-height:0;overscroll-behavior:contain;border:0;border-radius:0;padding:24px clamp(16px,2.4vw,44px) 30px;scrollbar-gutter:stable}
+#paperTitle{font-family:"STIX Two Text",Georgia,"Microsoft YaHei",serif;font-size:clamp(23px,2.2vw,38px);font-weight:600;color:#172e31;line-height:1.15;letter-spacing:-.025em;margin:0 0 12px}
+#paperAuthors,#paperDoi{font-size:13px;margin:4px 0;color:#47645e;overflow-wrap:anywhere}
+#paperFront{margin-bottom:22px}#source .source-heading{font-size:18px;line-height:1.4;margin:18px 0 6px}
+#source .abstract{padding:13px 15px;background:#f2f4ed;border-left:3px solid #a5b7a0;margin:12px 0 24px;color:#33443b}
+#source .abstract h2{line-height:1.4;font-weight:600;margin:0 0 6px;font-size:16px}
+.bodytext,.source-prose,.bibliography li{font:16px/1.64 "STIX Two Text",Georgia,"Microsoft YaHei",serif;color:#223734}
+.source-prose{white-space:pre-wrap;margin:0}
+article.block{margin:0 0 9px;padding:4px 8px;border-radius:2px}
+article.block .caption{display:none}article.block.focus .caption{display:block}
+article.block.figure,article.block.table{margin:12px 0;background:#f9faf6;border:1px solid #e2e8e0}
+article.block.heading .bodytext{font-weight:bold;font-size:19px;margin-top:12px;line-height:1.4}
+.reader-files{padding:7px 14px;border-top:1px solid var(--line);background:#fafbf8}.reader-files .action{font-size:12px;padding:4px 8px}
+#inspectionScroll{padding:16px clamp(12px,1.8vw,29px) 30px;overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-gutter:stable}
+#inspectionScroll h2{font-size:20px;line-height:1.4;margin:0 0 12px}#inspectionScroll h3{font-size:16px;line-height:1.4}
+#results .scroll{max-height:36vh;border:1px solid var(--line);border-radius:4px}
+#fields .field{font-size:14px}#evidencePanel{margin-top:16px;border-top:1px solid var(--line)}
+#pdfEvidence{margin:8px 0 16px;padding:10px;border:1px solid #e0d1a1;background:#fffcf2;border-radius:5px}
+.metric-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 14px}
+.metric{padding:7px 10px;background:#f0f5f2;border-radius:4px}
+.metric span,.metric strong{display:block;overflow-wrap:anywhere}.metric span{font-size:12px;color:#536963}.metric strong{font-size:clamp(15px,1.3vw,21px);font-weight:600;font-variant-numeric:tabular-nums}
+.info-list{display:grid;grid-template-columns:minmax(70px,auto) 1fr;gap:4px 12px;font-size:13px;margin:8px 0 12px}
+.info-list dt{color:#536963}.info-list dd{margin:0;overflow-wrap:anywhere}
+.agent-totals{width:100%;font-size:12px}.agent-totals th,.agent-totals td{padding:5px;text-align:left;vertical-align:top}.agent-totals th{background:#edf2ed}
+#trace details.call{padding:8px}.bibliography li{margin:6px 0;font-size:14px}.reader-files{flex-shrink:0}
+@media(max-width:780px){header{padding:0 14px;height:45px}main.workspace{grid-template-columns:1fr;grid-template-rows:minmax(0,.95fr) minmax(0,1.05fr);height:calc(100dvh - 45px);padding:5px;gap:5px}.pane-bar{padding:5px 8px;min-height:38px}#source{padding:12px}.reader-files{padding:3px 8px}.reader-files .action{padding:2px 6px}#inspectionScroll{padding:10px}#paperTitle{font-size:24px}#results .scroll{max-height:28vh}#summary{font-size:11px}.metric{padding:5px 7px}}

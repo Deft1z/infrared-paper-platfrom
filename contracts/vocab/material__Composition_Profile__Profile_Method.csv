@@ -1,0 +1,5 @@
+"code","zh","en","definition","since_version"
+"SIMS","","","{SIMS, PL_mapping, FTIR_mapping, EDS_line}","v1"
+"PL_mapping","","","{SIMS, PL_mapping, FTIR_mapping, EDS_line}","v1"
+"FTIR_mapping","","","{SIMS, PL_mapping, FTIR_mapping, EDS_line}","v1"
+"EDS_line","","","{SIMS, PL_mapping, FTIR_mapping, EDS_line}","v1"
