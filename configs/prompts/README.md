@@ -4,7 +4,7 @@
 
 | 实际调用 | 读取的模板 | 模型交回的内容 |
 | --- | --- | --- |
-| 篇内规划 T00 | `paper_map.md` | 实体别名与来源、关系、待核问题、各任务获分派的表与证据 |
+| 篇内抽取规划 T00 | `extraction_plan.md` | 实体别名与来源、关系、待核问题、各任务获分派的表与证据 |
 | 材料生长与处理 | `prompt_contract.md`、`material_growth.md` | 按样品、层和制备步骤组织的字段事实 |
 | 材料表征 | `prompt_contract.md`、`material_characterization.md` | 带材料状态、方法、原单位与出处的表征值 |
 | 器件结构、来料与工艺 | `prompt_contract.md`、`device_fabrication.md` | 器件结构、来料和分步骤工艺的字段事实 |

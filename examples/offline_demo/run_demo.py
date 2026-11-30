@@ -41,7 +41,7 @@ def run_demo(output: Path) -> Path:
            "PYTHONNOUSERSITE": "1", "PYTHONIOENCODING": "utf-8"}
     args = [sys.executable, str(ROOT / "run.py"), str(source), str(run),
             "--engine", "langgraph", "--provider", "replay", "--task-name", "Cedar-7 offline demo",
-            "--paper-map-response", str(EXAMPLE / "planning_response.json"),
+            "--planning-response", str(EXAMPLE / "planning_response.json"),
             "--task-response", f"T01={EXAMPLE / 'growth_response.json'}"]
     subprocess.run([*args, "--pause-after-plan"], check=True, cwd=ROOT, env=env)
     shutil.copyfile(run / "run_report.json", output / "paused.json")

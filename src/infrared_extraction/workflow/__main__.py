@@ -51,18 +51,23 @@ def main() -> None:
     parser.add_argument("source_dir", type=Path)
     parser.add_argument("run_dir", type=Path)
     parser.add_argument("--provider", choices=("replay", *LIVE_PROVIDERS), default="replay")
-    parser.add_argument(
-        "--paper-map-provider", choices=("same", *LIVE_PROVIDERS), default="same",
-        help="Provider for Paper Map. 'same' reuses the extraction provider; choose qwen explicitly for qwen3.8-max.",
-    )
-    parser.add_argument("--paper-map-model", default=None, help="Optional Paper Map model override, e.g. qwen3.8-max or gpt-5.6.")
-    parser.add_argument("--paper-map-response", type=Path)
+
+    def planning_argument(name: str, **options) -> None:
+        parser.add_argument(f"--planning-{name}", **options)
+        # Older command lines and saved replay launchers keep working.
+        legacy = {**options, "default": argparse.SUPPRESS, "help": argparse.SUPPRESS}
+        parser.add_argument(f"--paper-map-{name}", dest=f"planning_{name}", **legacy)
+
+    planning_argument("provider", choices=("same", *LIVE_PROVIDERS), default="same",
+                      help="篇内抽取规划的模型供应商。same 默认共用专业抽取配置；指定供应商可启用规划专用配置。")
+    planning_argument("model", help="指定篇内抽取规划使用的模型")
+    planning_argument("response", type=Path, help="回放使用的篇内抽取规划结果")
     parser.add_argument("--task-response", action="append", default=[], help="TASK_ID=JSON_PATH; repeat for each replay task")
     parser.add_argument("--max-attempts", type=int, default=2)
     parser.add_argument("--max-workers", type=int, default=4, help="Concurrent independent extraction tasks")
     parser.add_argument("--cache-dir", type=Path, default=Path("data/model_cache"), help="On-disk response cache; use --no-cache to disable")
     parser.add_argument("--no-cache", action="store_true")
-    parser.add_argument("--vision", action="store_true", help="Enrich figure evidence with a vision model before Paper Map")
+    parser.add_argument("--vision", action="store_true", help="Enrich figure evidence with a vision model before extraction planning")
     parser.add_argument("--vision-provider", choices=LIVE_PROVIDERS, default="deepseek", help="Vision provider (default: deepseek-flash)")
     parser.add_argument("--vision-evidence-id", action="append", default=[], help="Limit vision enrichment to this evidence ID; repeatable")
     parser.add_argument("--vision-limit", type=int, help="Maximum number of figure blocks to enrich")
@@ -104,24 +109,24 @@ def main() -> None:
 
     cache_dir = None if args.no_cache else args.cache_dir.resolve()
     if args.provider == "replay":
-        if args.paper_map_response is None:
-            raise SystemExit("--paper-map-response is required for replay")
-        responses = {"T00": args.paper_map_response.resolve(), **_task_mapping(args.task_response)}
+        if args.planning_response is None:
+            raise SystemExit("回放需提供 --planning-response")
+        responses = {"T00": args.planning_response.resolve(), **_task_mapping(args.task_response)}
         provider = ReplayProvider(responses)
         paper_map_provider = None
     else:
         provider = build_live_provider(args.provider, cache_dir=cache_dir)
-        if args.paper_map_provider == "same" and args.paper_map_model is None:
+        if args.planning_provider == "same" and args.planning_model is None:
             paper_map_provider = None
-        elif args.paper_map_provider == "same":
+        elif args.planning_provider == "same":
             paper_map_provider = build_live_provider(
-                args.provider, model_override=args.paper_map_model,
-                cache_dir=cache_dir, purpose="paper_map", max_concurrency=1,
+                args.provider, model_override=args.planning_model,
+                cache_dir=cache_dir, purpose="planning", max_concurrency=1,
             )
         else:
             paper_map_provider = build_live_provider(
-                args.paper_map_provider, model_override=args.paper_map_model,
-                cache_dir=cache_dir, purpose="paper_map", max_concurrency=1,
+                args.planning_provider, model_override=args.planning_model,
+                cache_dir=cache_dir, purpose="planning", max_concurrency=1,
             )
 
     vision_provider = None

@@ -1,5 +1,5 @@
 {
-  "lock_version": "2026-11-30-open-vocab-bilingual-growth",
+  "lock_version": "2026-11-30-planning-terminology",
   "status": "frozen_for_implementation",
   "production_ready": false,
   "authority": "MySQL DDL, table JSON Schemas, controlled vocabularies, and deterministic rule configuration",
@@ -16,7 +16,7 @@
   "sections": {
     "database": {
       "file_count": 3,
-      "sha256": "90515f1d462790c1e6edbc107a7de0cdb6f521c459ff718efed083e8a6bd1149"
+      "sha256": "990e51e6240ad396925927e77bf854e212564043529c5ffcf24259738f879cef"
     },
     "schema": {
       "file_count": 37,
@@ -32,7 +32,7 @@
     }
   },
   "total_file_count": 135,
-  "aggregate_sha256": "e967691fcdc67ff57e071124342849bd52da6d2ba0ffa66b97ed80144fe3074b",
+  "aggregate_sha256": "37d736920b97d213d87bf5ddae7ffeae7b52991f44fb21600bacf7715340482c",
   "extraction_boundary": {
     "approved_table_count": 35,
     "material_table_count": 16,

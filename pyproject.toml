@@ -12,6 +12,7 @@ dependencies = ["jsonschema>=4.23", "mysql-connector-python>=9.0", "openai>=1.10
 
 [project.scripts]
 infrared-ingest = "infrared_extraction.ingest.__main__:main"
+infrared-plan = "infrared_extraction.planning.__main__:main"
 infrared-paper-map = "infrared_extraction.planning.__main__:main"
 infrared-extract-task = "infrared_extraction.extraction.__main__:main"
 infrared-stage-candidates = "infrared_extraction.persistence.__main__:main"

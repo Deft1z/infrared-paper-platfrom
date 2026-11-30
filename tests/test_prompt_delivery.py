@@ -37,8 +37,12 @@ def test_live_adapter_delivers_project_prompts_and_matches_trace(tmp_path):
     run = tmp_path / "run"
     run_paper_workflow(source, run, provider)
     assert {"T00", "T01"} <= messages.keys()
-    assert "篇内规划智能体" in messages["T00"]
+    for prompt in messages.values():
+        assert not re.search(r"paper[_ ]map|\{\{EXTRACTION_PLAN_(CONTRACT|INPUT)\}\}", prompt, re.I)
+    assert "篇内抽取规划智能体" in messages["T00"]
     assert "材料生长与处理" in messages["T01"]
+    fields = json.loads(re.search(r"<field_contracts>(.*?)</field_contracts>", messages["T01"], re.S)[1])
+    assert [t["table"] for t in fields] == ["material.Sample_Master"]
     assert "跨节" in messages["T00"] and "record_key" in messages["T01"]
     trace = json.loads((run / "run_report.json").read_text(encoding="utf-8"))
     for call in trace["calls"]:
@@ -47,5 +51,6 @@ def test_live_adapter_delivers_project_prompts_and_matches_trace(tmp_path):
         assert "<project_skill_core>" in text
     plan_manifest = json.loads((run / "paper_map_prompt_manifest.json").read_text(encoding="utf-8"))
     assert plan_manifest["prompt_sha256"] == hashlib.sha256(messages["T00"].encode()).hexdigest()
+    assert "configs/prompts/extraction_plan.md" in plan_manifest["component_paths"]
     sparse = json.loads(re.search(r"<response_contract>(.*?)</response_contract>", messages["T01"], re.S)[1])
     assert "claims" in sparse["required"] and "records" not in sparse["properties"]

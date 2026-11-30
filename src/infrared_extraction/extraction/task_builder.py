@@ -433,10 +433,11 @@ def _neighbor_context(
     *, max_blocks: int = NEIGHBOR_CONTEXT_MAX_BLOCKS,
     max_chars: int = NEIGHBOR_CONTEXT_MAX_CHARS,
     additional_terms: tuple[str, ...] = (),
+    attribution_ids: frozenset[str] = frozenset(),
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Add a small same-section context window without re-sending the paper.
 
-    Paper Map may identify an entity in one paragraph while conditions or a table
+    The extraction plan may identify an entity in one paragraph while conditions or a table
     follow immediately after it.  This deliberately adds at most four nearby
     blocks and six thousand characters, rather than broadening the task to every
     keyword match in the document.
@@ -444,12 +445,12 @@ def _neighbor_context(
     order = {block["evidence_id"]: index for index, block in enumerate(evidence)}
     terms = tuple(dict.fromkeys((*TASK_RECALL_TERMS.get(task_type, ()), *additional_terms)))
 
-    # Paper Map may cite a whole chapter for a task. Keep a deterministic,
+    # The extraction plan may cite a whole chapter for a task. Keep a deterministic,
     # relevance-ranked direct window instead of sending the whole paper. Tables
     # and figures win over generic prose; task/field terms break ties. Omitted
     # IDs remain recorded in the selection manifest for review and can be
     # recovered by a later targeted recall task.
-    direct_candidates: list[tuple[int, int, dict[str, Any]]] = []
+    direct_candidates: list[tuple[bool, int, int, dict[str, Any]]] = []
     for index, block in enumerate(evidence):
         evidence_id = block["evidence_id"]
         if evidence_id not in seed_ids:
@@ -457,12 +458,12 @@ def _neighbor_context(
         text = _evidence_text(block).lower()
         lexical_score = sum(bool(term) and term in text for term in terms)
         source_score = 3 if block.get("source_type") == "table" else 2 if block.get("source_type") == "figure" else 0
-        direct_candidates.append((-(source_score + lexical_score), index, block))
-    direct_candidates.sort(key=lambda item: (item[0], item[1]))
+        direct_candidates.append((evidence_id not in attribution_ids, -(source_score + lexical_score), index, block))
+    direct_candidates.sort(key=lambda item: item[:3])
     direct: list[dict[str, Any]] = []
     direct_chars = 0
     omitted_direct: list[str] = []
-    for _score, _index, block in direct_candidates:
+    for _, _score, _index, block in direct_candidates:
         size = len(_evidence_text(block))
         if len(direct) >= DIRECT_CONTEXT_MAX_BLOCKS or (direct and direct_chars + size > DIRECT_CONTEXT_MAX_CHARS):
             omitted_direct.append(block["evidence_id"])
@@ -496,18 +497,18 @@ def _neighbor_context(
         if evidence_id in added_ids:
             continue
         char_count = len(str(block.get("text") or "")) + len(json.dumps(block.get("table_rows") or [], ensure_ascii=False))
-        if additions and (len(additions) >= NEIGHBOR_CONTEXT_MAX_NEIGHBORS or added_chars + char_count > max_chars):
+        if len(additions) >= min(max_blocks, NEIGHBOR_CONTEXT_MAX_NEIGHBORS) or added_chars + char_count > max_chars:
             continue
         additions.append(("adjacent_context", block))
         added_ids.add(evidence_id)
         added_chars += char_count
 
     # A bounded lexical recall catches a semantically relevant later paragraph
-    # (e.g., hybridization/ROIC) when the Paper Map only cited the device's
+    # (e.g., hybridization/ROIC) when the extraction plan only cited the device's
     # structure paragraph. It is deliberately capped by the same context budget.
     lexical: list[tuple[int, int, dict[str, Any]]] = []
     for index, block in enumerate(evidence):
-        if block["evidence_id"] in selected_seed_ids or block["evidence_id"] in added_ids:
+        if block["evidence_id"] in seed_ids or block["evidence_id"] in added_ids:
             continue
         text = str(block.get("text") or "").lower()
         score = sum(bool(term) and term in text for term in terms)
@@ -518,7 +519,7 @@ def _neighbor_context(
             break
         evidence_id = block["evidence_id"]
         char_count = len(str(block.get("text") or "")) + len(json.dumps(block.get("table_rows") or [], ensure_ascii=False))
-        if additions and added_chars + char_count > max_chars:
+        if added_chars + char_count > max_chars:
             continue
         additions.append(("lexical_recall", block))
         added_ids.add(evidence_id)
@@ -542,7 +543,7 @@ def _neighbor_context(
         "lexical_recall_block_count": sum(role == "lexical_recall" for role, _ in additions),
         "context_evidence_ids": [block["evidence_id"] for _, block in additions],
         "adjacent_char_count": added_chars,
-        "policy": "ranked_direct_max=24; direct_chars_max=32000; same_section_or_page_neighbors; neighbor_max=4; field_and_task_terms; total_added_max=8; added_chars_max=10000",
+        "policy": "attribution_anchors_first; ranked_direct_max=24; direct_target_chars=32000; same_section_or_page_neighbors; neighbor_max=4; field_and_task_terms; total_added_max=8; added_chars_max=10000",
     }
 
 
@@ -590,15 +591,29 @@ def build_task(
     if task["task_type"] not in {"material_growth", "material_characterization", "device_fabrication", "device_performance"}:
         raise ValueError(f"Task {task_id} is not a professional extraction task")
     if task["status"] == "blocked_by_ambiguity":
-        raise ValueError(f"Task {task_id} is blocked by Paper Map ambiguity")
+        raise ValueError(f"任务 {task_id} 的篇内抽取规划存在待核歧义")
 
     all_entities = paper_map["entities"]["samples"] + paper_map["entities"]["devices"]
     entities = [entity for entity in all_entities if entity["temp_id"] in task["entity_ids"]]
     evidence = load_evidence(run_dir)
     evidence_by_id = {block["evidence_id"]: block for block in evidence}
-    selected_ids = set(task["evidence_ids"])
+    entity_ids = set(task["entity_ids"])
+    related = [
+        relation for relation in paper_map["relations"]
+        if relation["subject_id"] in entity_ids or relation["object_id"] in entity_ids
+    ]
+    # Older batched plans encode the parent task only in the execution ID.
+    planning_task_id = task.get("planning_task_id") or re.sub(r"-B\d+$", "", task_id)
+    affected = entity_ids | {task_id, planning_task_id}
+    unresolved = [issue for issue in paper_map["unresolved"] if affected.intersection(issue["affects"])]
+    anchors: set[str] = set()
     for entity in entities:
-        selected_ids.update(entity["evidence_ids"])
+        anchors.update(entity["evidence_ids"])
+        anchors.update(entity.get("source_state_evidence_ids", []))
+        anchors.update(entity.get("sample_link", {}).get("evidence_ids", []))
+    for item in [*related, *unresolved]:
+        anchors.update(item["evidence_ids"])
+    selected_ids = set(task["evidence_ids"]) | anchors
     missing = selected_ids - set(evidence_by_id)
     if missing:
         raise ValueError(f"Task references missing evidence: {sorted(missing)}")
@@ -612,6 +627,7 @@ def build_task(
     )
     selected, evidence_selection = _neighbor_context(
         evidence, selected_ids, task["task_type"], additional_terms=field_terms,
+        attribution_ids=frozenset(anchors),
     )
     lock = _load(root / "contracts" / "CONTRACT_LOCK.json")
     request = {
@@ -627,8 +643,8 @@ def build_task(
             "status": task["status"],
             "paper_scope": paper_map["scope"],
             "paper_source_state": paper_map.get("source_state", "uncertain"),
-            "relevant_relations": [relation for relation in paper_map["relations"] if relation["subject_id"] in task["entity_ids"] or relation["object_id"] in task["entity_ids"]],
-            "unresolved": [item for item in paper_map["unresolved"] if set(item["affects"]) & (set(task["entity_ids"]) | {task_id})],
+            "relevant_relations": related,
+            "unresolved": unresolved,
             "evidence_selection": evidence_selection,
         },
         "table_contracts": table_contracts,

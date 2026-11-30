@@ -11,7 +11,7 @@ from jsonschema import validate
 def test_public_demo_traces_a_sample_field_back_to_its_source_pdf(tmp_path):
     pytest.importorskip("langgraph.checkpoint.sqlite")
     root = Path(__file__).resolve().parents[1]
-    for response, schema in [("planning_response", "paper_map"), ("growth_response", "sparse_claim_result")]:
+    for response, schema in [("planning_response", "extraction_plan"), ("growth_response", "sparse_claim_result")]:
         example = root / "examples/offline_demo" / (response + ".json")
         contract = root / "contracts/runtime" / (schema + ".schema.json")
         validate(json.loads(example.read_text(encoding="utf-8")), json.loads(contract.read_text(encoding="utf-8")))
@@ -26,8 +26,16 @@ def test_public_demo_traces_a_sample_field_back_to_its_source_pdf(tmp_path):
     trace = data["trace"]
     assert paused["status"] == "PAUSED"
     assert [c["response_key"] for c in paused["calls"]] == ["T00"]
+    stages = [event["to"] for event in data["events"]]
+    assert "EXTRACTION_PLAN_PREPARING" in stages and "EXTRACTION_PLAN_RUNNING" in stages
+    assert not any(stage.startswith("PAPER_MAP") for stage in stages)
+    assert next(item for item in data["artifacts"] if item["id"] == "T00")["type"] == "篇内抽取规划"
+    assert next(item for item in trace["agents"] if item["agent"] == "T00")["task_name"] == "篇内抽取规划"
     assert trace["run_id"] == paused["run_id"]
     assert [c["response_key"] for c in trace["calls"]] == ["T00", "T01"]
+    request = json.loads((run / "tasks/T01_material_growth/request.json").read_text(encoding="utf-8"))
+    assert request["target_tables"] == ["material.Sample_Master"]
+    assert list(request["table_contracts"]) == ["material.Sample_Master"]
     assert trace["summary"]["api_attempts"] == 0
     assert sum(c["kind"] == "replay" for c in trace["calls"]) == 2
     assert Path(trace["corpus"]["source_dir"]) == destination / "demo-cedar"

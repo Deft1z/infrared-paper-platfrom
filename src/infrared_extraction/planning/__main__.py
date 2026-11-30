@@ -7,11 +7,11 @@ from .paper_map import prepare_paper_map, validate_and_publish_paper_map
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Prepare and validate a paper-level LLM mining plan.")
+    parser = argparse.ArgumentParser(description="生成与校验篇内抽取规划。")
     sub = parser.add_subparsers(dest="command", required=True)
-    prepare = sub.add_parser("prepare", help="Build the provider-neutral Paper Map request and prompt")
+    prepare = sub.add_parser("prepare", help="生成篇内抽取规划请求及提示词")
     prepare.add_argument("run_dir", type=Path)
-    validate = sub.add_parser("validate", help="Validate an LLM JSON response and publish review artifacts")
+    validate = sub.add_parser("validate", help="校验规划响应并生成审阅页")
     validate.add_argument("run_dir", type=Path)
     validate.add_argument("response", type=Path)
     args = parser.parse_args()
@@ -20,7 +20,7 @@ def main() -> None:
         print(f"request={request}\nprompt={prompt}")
     else:
         paper_map, report, review = validate_and_publish_paper_map(args.response, args.run_dir)
-        print(f"paper_map={paper_map}\nvalidation={report}\nreview={review}")
+        print(f"plan={paper_map}\nvalidation={report}\nreview={review}")
 
 
 if __name__ == "__main__":

@@ -112,7 +112,7 @@ def _record_source_metadata(
     if not field_states:
         evidence = _field_evidence(record, evidence_by_id)
         if entity_state:
-            state, reason = entity_state, str(entity.get("source_state_reason") or "entity-level Paper Map source classification")
+            state, reason = entity_state, str(entity.get("source_state_reason") or "沿用篇内抽取规划中该实体的来源分类")
         else:
             state, reason = classify_source_state(paper_map.get("scope"), evidence)
         if not evidence and paper_map.get("source_state"):
@@ -209,7 +209,7 @@ def _cross_task_foreign_key_issues(
             elif linked_sample not in entities or entities[linked_sample].get("entity_type") != "sample":
                 issues.append({
                     "code": "LINKED_SAMPLE_ENTITY_MISSING",
-                    "description": f"Device {owner} links to a sample absent from the canonical Paper Map",
+                    "description": f"器件 {owner} 关联的样品未在篇内抽取规划中登记",
                 })
             elif linked_sample not in master_rows[MASTER_TABLES["material"]]:
                 issues.append({
@@ -277,7 +277,7 @@ def reconcile_candidate_records(run_dir: Path) -> dict[str, Any]:
             domain = qualified.split(".", 1)[0] if "." in qualified else ""
             expected_type = "sample" if domain == "material" else "device" if domain == "device" else None
             if expected_type and (owner not in entities or entities[owner].get("entity_type") != expected_type):
-                unresolved.extend(_unresolved_for_record(record, "child/master owner is absent from the canonical Paper Map or has the wrong entity type"))
+                unresolved.extend(_unresolved_for_record(record, "记录所属实体未在篇内抽取规划中登记，或其类型与目标表不符"))
                 continue
             metadata = _record_source_metadata(record, paper_map, evidence_by_id, entities)
             metadata.update({

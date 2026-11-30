@@ -45,14 +45,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if (events.length) {
     section.append(el("h3", "执行阶段"));
     const strip = el("div", undefined, "stage-strip");
-    const stageNames = {INGESTING:"读取文献",PAPER_MAP_PENDING:"等待规划",PAPER_MAP_VALIDATING:"校验规划",
-      TASKS_PENDING:"任务就绪",EXTRACTING_PARALLEL:"并行抽取",COVERAGE_CHECKING:"覆盖核查",
-      STAGED:"候选暂存",COMPLETED:"完成",NEEDS_REVIEW:"待复核",PAUSED:"暂停",FAILED:"失败"};
     for (const event of events) {
       if (strip.childElementCount) strip.append(el("span", "→"));
       const key = event.to || event.from;
-      const stage = control(stageNames[key] || key || "状态变更", event);
-      stage.title = [key,event.at].filter(Boolean).join(" · ");
+      const stage = control(stageLabel(key) || "状态变更", event);
+      stage.title = [stageLabel(key),event.at].filter(Boolean).join(" · ");
       strip.append(stage);
     }
     section.append(strip);

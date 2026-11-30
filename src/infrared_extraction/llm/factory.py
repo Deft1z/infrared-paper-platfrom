@@ -27,8 +27,8 @@ def build_live_provider(
 ) -> OpenAICompatibleProvider:
     """Create one provider using ``<PREFIX>_*`` environment settings.
 
-    ``purpose`` is normally ``extract`` or ``paper_map``.  Purpose-specific
-    variables override general variables only where they are defined.
+    Planning settings use the PLANNING prefix and retain legacy profile
+    and environment keys for existing installations.
     """
     kind = kind.lower()
     project_root = resource_root()
@@ -79,6 +79,11 @@ def build_live_provider(
                 ):
                     if field in loaded:
                         item[field] = loaded[field]
+                for field in ("model", "max_tokens"):
+                    key = "planning_" + field
+                    value = loaded.get(key, loaded.get("paper_map_" + field))
+                    if value is not None:
+                        item[key] = value
                 if loaded.get("provider"):
                     item["provider"] = loaded["provider"]
     if kind == "custom":
@@ -103,7 +108,8 @@ def build_live_provider(
             "thinking": bool(profile.get("thinking", False)),
             "reasoning_effort": profile.get("reasoning_effort"),
             "image_detail": profile.get("image_detail"),
-            "paper_map_model": str(profile.get("paper_map_model") or profile.get("model") or ""),
+            "planning_model": profile.get("planning_model") or profile.get("paper_map_model"),
+            "planning_max_tokens": profile.get("planning_max_tokens") or profile.get("paper_map_max_tokens"),
             "json_mode": bool(profile.get("json_mode", True)),
             "extra_body": profile.get("extra_body", {}),
             "timeout_seconds": profile.get("timeout_seconds", 180),
@@ -127,42 +133,37 @@ def build_live_provider(
             f"or set {configured_key_env} before using the {kind} provider"
         )
 
-    purpose_suffix = "_PAPER_MAP" if purpose == "paper_map" else ""
-    base_url = os.getenv(f"{prefix}{purpose_suffix}_BASE_URL", os.getenv(f"{prefix}_BASE_URL", str(item["base"])))
-    default_model = str(item.get("paper_map_model") or item["model"]) if purpose == "paper_map" else str(item["model"])
-    if purpose == "paper_map" and kind == "qwen" and not item.get("paper_map_model"):
-        default_model = "qwen3.8-max"
+    planning = purpose in {"planning", "paper_map"}
+
+    def setting(name: str, default: object) -> str:
+        if planning:
+            for scope in ("PLANNING", "PAPER_MAP"):
+                value = os.getenv(f"{prefix}_{scope}_{name}")
+                if value is not None:
+                    return value
+        if purpose == "vision" and name == "TIMEOUT_SECONDS":
+            value = os.getenv(f"{prefix}_VISION_{name}")
+            if value is not None:
+                return value
+        return os.getenv(f"{prefix}_{name}", str(default))
+
+    base_url = setting("BASE_URL", item["base"])
+    default_model = item["model"]
+    if planning:
+        default_model = item.get("planning_model") or ("qwen3.8-max" if kind == "qwen" else item["model"])
+    model = model_override or setting("MODEL", default_model)
     if kind == "custom" and not base_url:
         raise RuntimeError("Set CUSTOM_BASE_URL or configure base_url in configs/models/custom.json")
-    if kind == "custom" and not (
-        model_override
-        or os.getenv(f"{prefix}{purpose_suffix}_MODEL")
-        or os.getenv(f"{prefix}_MODEL")
-        or default_model
-    ):
+    if kind == "custom" and not model:
         raise RuntimeError("Set CUSTOM_MODEL or configure model in configs/models/custom.json")
-    model = model_override or os.getenv(
-        f"{prefix}{purpose_suffix}_MODEL",
-        os.getenv(f"{prefix}_MODEL", default_model),
-    )
-    timeout_suffix = "_PAPER_MAP" if purpose == "paper_map" else "_VISION" if purpose == "vision" else ""
-    default_timeout = 600 if purpose == "vision" else 240 if purpose == "paper_map" else 180
-    timeout = float(os.getenv(
-        f"{prefix}{timeout_suffix}_TIMEOUT_SECONDS",
-        os.getenv(f"{prefix}_TIMEOUT_SECONDS", str(item.get("timeout_seconds", default_timeout))),
-    ))
-    max_tokens = max_tokens_override or int(os.getenv(
-        f"{prefix}{purpose_suffix}_MAX_TOKENS",
-        os.getenv(f"{prefix}_MAX_TOKENS", str(item.get("max_tokens", 16384 if purpose == "paper_map" else 32768))),
-    ))
-    thinking = os.getenv(
-        f"{prefix}{purpose_suffix}_THINKING",
-        os.getenv(f"{prefix}_THINKING", "enabled" if item["thinking"] else "disabled"),
-    ).lower() == "enabled"
-    reasoning_effort = os.getenv(
-        f"{prefix}{purpose_suffix}_REASONING_EFFORT",
-        os.getenv(f"{prefix}_REASONING_EFFORT", str(item.get("reasoning_effort") or "")),
-    ).strip() or None
+    default_timeout = 600 if purpose == "vision" else 240 if planning else 180
+    timeout = float(setting("TIMEOUT_SECONDS", item.get("timeout_seconds", default_timeout)))
+    default_max_tokens = item.get("max_tokens", 16384 if planning else 32768)
+    if planning:
+        default_max_tokens = item.get("planning_max_tokens") or default_max_tokens
+    max_tokens = max_tokens_override or int(setting("MAX_TOKENS", default_max_tokens))
+    thinking = setting("THINKING", "enabled" if item["thinking"] else "disabled").lower() == "enabled"
+    reasoning_effort = setting("REASONING_EFFORT", item.get("reasoning_effort") or "").strip() or None
     retries = int(os.getenv(f"{prefix}_MAX_RETRIES", str(item.get("max_retries", 2))))
     backoff = float(os.getenv(f"{prefix}_RETRY_BACKOFF_SECONDS", str(item.get("retry_backoff_seconds", 1.0))))
     concurrency = max_concurrency
@@ -189,5 +190,5 @@ def build_live_provider(
         max_concurrency=concurrency,
         max_retries=retries,
         retry_backoff_seconds=backoff,
-        cache_dir=(cache_dir / kind / purpose) if cache_dir else None,
+        cache_dir=(cache_dir / kind / ("paper_map" if planning else purpose)) if cache_dir else None,
     )

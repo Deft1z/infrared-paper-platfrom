@@ -1,6 +1,6 @@
 """Deterministic resolution of paper-local entity IDs.
 
-The LLM and Paper Map use short IDs (S01/D01) because they are easier to
+The model uses short IDs in the extraction plan (S01/D01) because they are easier to
 reason about inside one paper.  This module converts those temporary IDs to
 globally unique IDs before a candidate is projected into the 35-table library.
 It deliberately does not ask the model to invent identifiers.
@@ -18,7 +18,7 @@ _SAFE_PAPER_ID = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
 class EntityIdResolutionError(ValueError):
-    """Raised when a paper map cannot produce a safe deterministic ID map."""
+    """Raised when an extraction plan cannot produce a safe deterministic ID map."""
 
 
 def _global_id(paper_id: str, entity_type: str, temporary_id: str) -> str:
@@ -44,7 +44,7 @@ def build_entity_id_map(paper_id: str, paper_map: dict[str, Any]) -> dict[str, A
 
     The returned object is JSON serializable and is intended to be persisted as
     ``entity_id_map.json``.  The map also contains the explicit device-to-sample
-    links from Paper Map, translated to global IDs.
+    links from the extraction plan, translated to global IDs.
     """
     paper_id = str(paper_id)
     if not paper_id or not _SAFE_PAPER_ID.fullmatch(paper_id):

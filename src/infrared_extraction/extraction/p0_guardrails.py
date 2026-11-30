@@ -391,9 +391,9 @@ def classify_source_state(
     if has_design and not has_exp and scope_value == "mixed":
         return "design_target", "design/target wording in mixed-scope evidence"
     if scope_value == "review_or_background":
-        return "review_background", "Paper Map scope=review_or_background"
+        return "review_background", "篇内抽取规划 scope=review_or_background"
     if scope_value == "original_experiment" and not has_sim and not has_cited:
-        return "original_experiment", "Paper Map scope=original_experiment"
+        return "original_experiment", "篇内抽取规划 scope=original_experiment"
     if scope_value == "mixed" and has_exp and not has_sim and not has_cited:
         return "original_experiment", "experimental wording in mixed-scope evidence"
     return "uncertain", f"scope={scope_value}; evidence origin is not exclusive"

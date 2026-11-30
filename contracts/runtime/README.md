@@ -3,7 +3,7 @@
 These schemas govern intermediate LLM workflow artifacts. They do not replace or
 modify the frozen MySQL business contract.
 
-- `paper_map.schema.json`: paper scope, explicitly typed temporary entities,
+- `extraction_plan.schema.json`: paper scope, explicitly typed temporary entities,
   entity inclusion and source state, relations, downstream mining tasks, and
   unresolved ambiguity.
 - `field_value.schema.json`: raw/normalized field value plus evidence, status,
@@ -23,7 +23,7 @@ and linked sample/device entities are reconciled after all extraction tasks;
 missing parents stay as candidates with explicit FK review issues and are never
 replaced with synthetic master rows.
 
-Paper Map inclusion, object type, and source state are attached to each sample or
+The extraction plan records inclusion, object type, and source state for each sample or
 device entity. Individual claims carry their own source state and optional
 `source_row_id`, so one paper may distinguish its experimental result from a
 comparison value, a cited result, or a simulation.

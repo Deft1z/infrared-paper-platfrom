@@ -1,9 +1,9 @@
 {
-  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-  "paper_map_model": "qwen3.8-max",
-  "extraction_model": "qwen3.8-flash",
-  "paper_map_max_tokens": 16384,
-  "extraction_max_tokens": 32768,
-  "thinking": "disabled",
+  "base": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "planning_model": "qwen3.8-max",
+  "model": "qwen3.8-flash",
+  "planning_max_tokens": 16384,
+  "max_tokens": 32768,
+  "thinking": false,
   "api_key_env": "DASHSCOPE_API_KEY"
 }

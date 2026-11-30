@@ -190,7 +190,7 @@ def write_run_review(payload: dict, run_dir: Path, output: Path, *, pricing: dic
                 vocabulary_reviews.append({**issue, "source_task": task_id})
     first_map = run_dir / "paper_map_request.json"
     if first_map.is_file():
-        task_artifacts.insert(0, {"id": "Paper Map", "type": "篇内规划", "request": first_map.as_uri(),
+        task_artifacts.insert(0, {"id": "T00", "type": "篇内抽取规划", "request": first_map.as_uri(),
                                   "prompt": _asset_url(run_dir, "paper_map_prompt.md"),
                                   "result": _asset_url(run_dir, "paper_map.json"), "evidence_ids": []})
     data = {"paper_id": payload["paper_id"], "tables": tables, "links": links,

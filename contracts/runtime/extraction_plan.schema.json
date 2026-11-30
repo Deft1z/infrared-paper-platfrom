@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "paper_map.schema.json",
+  "$id": "extraction_plan.schema.json",
   "title": "Paper-level entity and mining task plan",
   "type": "object",
   "additionalProperties": false,
@@ -34,8 +34,13 @@
   },
   "$defs": {
     "evidenceIds": {"type": "array", "items": {"type": "string", "pattern": "^EV-"}, "minItems": 1, "uniqueItems": true},
+    "entitySource": {
+      "if": {"properties": {"source_state": {"const": "uncertain"}}},
+      "else": {"properties": {"source_state_evidence_ids": {"minItems": 1}}}
+    },
     "sample": {
       "type": "object", "additionalProperties": false,
+      "allOf": [{"$ref": "#/$defs/entitySource"}],
       "required": ["temp_id", "aliases", "description", "evidence_ids", "entity_status", "object_type", "inclusion_status", "source_state", "source_state_evidence_ids"],
       "properties": {
         "temp_id": {"type": "string", "pattern": "^S[0-9]{2,}$"},
@@ -46,12 +51,13 @@
         "object_type": {"enum": ["material_sample", "epitaxial_layer", "substrate", "buffer_layer", "comparison_object", "simulation_object", "other"]},
         "inclusion_status": {"enum": ["include", "context_only", "exclude", "unresolved"]},
         "source_state": {"enum": ["original_experiment", "review_background", "cited_literature", "simulation", "design_target", "uncertain"]},
-        "source_state_evidence_ids": {"$ref": "#/$defs/evidenceIds"},
+        "source_state_evidence_ids": {"type": "array", "items": {"type": "string", "pattern": "^EV-"}, "uniqueItems": true},
         "source_state_reason": {"type": "string"}
       }
     },
     "device": {
       "type": "object", "additionalProperties": false,
+      "allOf": [{"$ref": "#/$defs/entitySource"}],
       "required": ["temp_id", "aliases", "description", "evidence_ids", "entity_status", "object_type", "inclusion_status", "source_state", "source_state_evidence_ids", "sample_link"],
       "properties": {
         "temp_id": {"type": "string", "pattern": "^D[0-9]{2,}$"},
@@ -62,11 +68,13 @@
         "object_type": {"enum": ["detector", "detector_array", "test_diode", "tunnel_test_structure", "tunnel_contact", "comparison_object", "simulation_object", "other"]},
         "inclusion_status": {"enum": ["include", "context_only", "exclude", "unresolved"]},
         "source_state": {"enum": ["original_experiment", "review_background", "cited_literature", "simulation", "design_target", "uncertain"]},
-        "source_state_evidence_ids": {"$ref": "#/$defs/evidenceIds"},
+        "source_state_evidence_ids": {"type": "array", "items": {"type": "string", "pattern": "^EV-"}, "uniqueItems": true},
         "source_state_reason": {"type": "string"},
         "sample_link": {
           "type": "object", "additionalProperties": false,
           "required": ["status", "sample_temp_id", "evidence_ids"],
+          "if": {"properties": {"status": {"const": "linked"}}},
+          "then": {"properties": {"evidence_ids": {"minItems": 1}}},
           "properties": {
             "status": {"enum": ["linked", "unlinked", "uncertain", "not_applicable"]},
             "sample_temp_id": {"type": ["string", "null"], "pattern": "^S[0-9]{2,}$"},

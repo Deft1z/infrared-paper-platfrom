@@ -34,7 +34,7 @@ The application validator must resolve that logical link before a device write.
 
 ## Entity ID policy
 
-The Paper Map uses short, paper-local temporary IDs such as `S01` and `D01`.
+The extraction plan uses short, paper-local temporary IDs such as `S01` and `D01`.
 They are only valid inside one run and are retained in the candidate/staging
 audit trail. Before projecting a candidate into the 35 scientific tables, the
 exporter deterministically resolves them to globally unique IDs:
@@ -47,6 +47,6 @@ D01 + paper_id  -> D-<paper_id>-01
 For example, `S01` in paper `paper-001` becomes
 `S-paper-001-01`. The paper's original identifier remains in
 `Sample_Alias`/`Device_Alias`. `Device_Master.Sample_ID` is populated only
-from an explicit Paper Map sample link, after that link is resolved to the
+from an explicit device-to-sample link in the extraction plan once it is resolved to the
 global sample ID. The resolver writes `entity_id_map.json` beside the run and
 keeps a type mismatch unresolved instead of inventing a cross-type ID.

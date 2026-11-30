@@ -34,6 +34,14 @@ const node = (tag, text, cls) => {
   return e;
 };
 const readable = value => value == null ? "未记录" : typeof value === "object" ? JSON.stringify(value) : String(value);
+const stageLabels = {
+  INGEST_PENDING:"等待读取文献", INGESTING:"读取文献", VISION_ENRICHING:"图表取证",
+  EXTRACTION_PLAN_PREPARING:"准备篇内抽取规划", EXTRACTION_PLAN_RUNNING:"生成与校验篇内抽取规划",
+  PAPER_MAP_PENDING:"准备篇内抽取规划", PAPER_MAP_VALIDATING:"生成与校验篇内抽取规划",
+  TASKS_PENDING:"专业任务就绪", EXTRACTING_PARALLEL:"执行专业抽取", COVERAGE_CHECKING:"覆盖核查",
+  STAGING:"候选暂存", STAGED:"已暂存", COMPLETED:"已完成", NEEDS_REVIEW:"待复核", PAUSED:"已暂停", FAILED:"失败"
+};
+const stageLabel = key => stageLabels[key] || key;
 const list = value => Array.isArray(value) ? value : [];
 const isEmpty = value => value == null || value === "";
 function link(label, url) {
@@ -211,7 +219,7 @@ function disclosure(title,value) {const d=node("details",null,"call");d.append(n
 function renderTrace() {
   const h=$("traceBody"), tr=D.trace||{},s=tr.summary||{},calls=list(tr.calls),msgs=list(tr.messages);
   const money=Object.entries(s.costs_by_currency||{}).map(([k,v])=>k+" "+v).join("、");
-  h.append(node("p","页面生成时的工作流状态："+readable(tr.status),"muted"));
+  h.append(node("p","页面生成时的工作流状态："+readable(stageLabel(tr.status)),"muted"));
   h.append(node("p","已确认远程尝试 "+readable(s.api_attempts)+"　·　缓存命中 "+readable(s.local_cache_hits)+"　·　回放 "+readable(s.replays)+"　·　历史未分类尝试 "+readable(s.historical_unclassified_attempts),"muted"));
   h.append(node("p","已记录输入 / 输出 token："+readable(s.input_tokens)+" / "+readable(s.output_tokens)+"　·　累计调用耗时："+(s.duration_sum_ms==null?"未记录":Math.round(s.duration_sum_ms)+" ms")+"　·　工作流起止历时："+(s.workflow_elapsed_ms==null?"未记录":Math.round(s.workflow_elapsed_ms)+" ms"),"muted"));
   h.append(node("p","已计价小计："+(money||"未提供")+"　·　含估价的远程调用 "+readable(s.estimated_remote_calls)+"　·　未定价的远程调用 "+readable(s.unpriced_remote_calls),"muted"));
@@ -236,7 +244,7 @@ function renderTrace() {
   for(const t of D.artifacts){const d=node("details",null,"call");d.append(node("summary",[t.id,t.type].filter(Boolean).join(" · ")));append(d,link("任务输入",t.request),link("任务提示词",t.prompt),link("任务结果",t.result));if(t.evidence_ids.length)d.append(node("p","分派证据："+t.evidence_ids.join("、"),"muted"));h.append(d);}
   h.append(node("h3","工作流状态"));
   if(!D.events.length)h.append(node("p","没有保存状态变更记录。","muted"));
-  for(const e of D.events)h.append(disclosure([e.at,[e.from,e.to].filter(Boolean).join(" → ")].filter(Boolean).join("　"),e.details||e));
+  for(const e of D.events)h.append(disclosure([e.at,[e.from,e.to].filter(Boolean).map(stageLabel).join(" → ")].filter(Boolean).join("　"),e.details||e));
 }
 /*DOCUMENT_READER*/
 function setView(value){

@@ -84,8 +84,7 @@ function renderDocument() {
 
 function renderOverview() {
   const tr=D.trace||{}, s=tr.summary||{}, h=$("runOverview");
-  const statusNames={NEEDS_REVIEW:"待复核",COMPLETED:"已完成",FAILED:"失败",PAUSED:"已暂停"};
-  $("runState").textContent=statusNames[tr.status]||tr.status||"历史执行";
+  $("runState").textContent=stageLabel(tr.status)||"历史执行";
   const integer=n=>Number.isFinite(n)?n.toLocaleString("zh-CN"):"未记录";
   const seconds=n=>!Number.isFinite(n)?"未记录":n>0&&n<0.001?"<0.001 ms":n<1000?
     n.toLocaleString("zh-CN",{maximumFractionDigits:3})+" ms":(n/1000).toLocaleString("zh-CN",{maximumFractionDigits:3})+" s";
@@ -119,12 +118,12 @@ function renderOverview() {
   if(tr.execution) h.append(disclosure("检查点与执行状态",tr.execution));
   if(tr.execution?.sessions?.length){
     h.append(node("h3","分次执行记录"));
-    const names={prepare_corpus:"语料准备",plan_paper:"论文规划",extract_tasks:"专业任务抽取",finalize:"结果汇总"};
+    const names={prepare_corpus:"语料准备",plan_paper:"篇内抽取规划",extract_tasks:"专业任务抽取",finalize:"结果汇总"};
     for(const session of tr.execution.sessions){
       const box=node("details",null,"call");
       const mode=session.name==="resume"?"从检查点继续":"启动执行";
       box.append(node("summary",[mode,time(session.started_at),seconds(session.duration_ms)].join(" · ")));
-      box.append(node("p","结束状态　"+(statusNames[session.status]||session.status||"未记录")));
+      box.append(node("p","结束状态　"+(stageLabel(session.status)||"未记录")));
       const ul=node("ul");
       for(const stage of list(tr.execution.stages).filter(x=>x.session_id===session.session_id)){
         ul.append(node("li",(names[stage.name]||stage.name)+" · "+seconds(stage.duration_ms)));
@@ -151,7 +150,7 @@ function renderOverview() {
     grid.append(head);
     for(const a of tr.agents){
       const row=node("tr");
-      const tag=[a.agent,a.task_name].filter((x,i,v)=>x&&v.indexOf(x)===i).join(" / ");
+      const tag=[a.agent,a.agent==="T00"?"篇内抽取规划":a.task_name].filter((x,i,v)=>x&&v.indexOf(x)===i).join(" / ");
       const name=node("td"), detail=node("details");
       detail.append(node("summary",tag));
       const agentInfo=node("dl",null,"info-list");

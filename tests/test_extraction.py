@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -87,6 +88,42 @@ class ExtractionTaskTests(unittest.TestCase):
         recalled = next(item for item in selected if item["evidence_id"] == "EV-2")
         self.assertEqual(recalled["task_evidence_role"], "lexical_recall")
         self.assertEqual(manifest["lexical_recall_block_count"], 1)
+
+    def test_split_task_receives_numbered_attribution_and_issue_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            run, _ = self._prepared(Path(directory))
+            blocks = [json.loads(line) for line in (run / "evidence_blocks.jsonl").read_text(encoding="utf-8").splitlines()]
+            ids = [block["evidence_id"] for block in blocks]
+            plan = valid_map("paper-001", ids)
+            device = plan["entities"]["devices"][0]
+            device["source_state_evidence_ids"] = [ids[0]]
+            device["sample_link"]["evidence_ids"] = [ids[2]]
+            plan["relations"][0]["evidence_ids"] = [ids[3]]
+            plan["unresolved"] = [{"issue_id": "U01", "kind": "entity_assignment", "description": "Check the sample label",
+                                   "affects": ["T02"], "evidence_ids": [ids[4]]}]
+            plan["tasks"][1].update(task_id="T03", planning_task_id="T02")
+            (run / "execution_map.json").write_text(json.dumps(plan), encoding="utf-8")
+            request_path, prompt_path = build_task(run, "T03")
+            request = json.loads(request_path.read_text(encoding="utf-8"))
+            prompt = prompt_path.read_text(encoding="utf-8")
+            context = json.loads(re.search(r"<entity_context>(.*?)</entity_context>", prompt, re.S)[1])
+            sent = json.loads(re.search(r"<source_evidence>(.*?)</source_evidence>", prompt, re.S)[1])["blocks"]
+            by_ref = {b["evidence_ref"]: b for b in sent}
+            refs = [context["entities"][0]["source_state_evidence_refs"], context["entities"][0]["sample_link"]["evidence_refs"],
+                    context["task_context"]["relevant_relations"][0]["evidence_refs"], context["task_context"]["unresolved"][0]["evidence_refs"]]
+            for (number,), index in zip(refs, (0, 2, 3, 4), strict=True):
+                self.assertEqual(by_ref[number]["task_evidence_role"], "direct")
+                self.assertEqual(request["evidence_blocks"][number - 1]["evidence_id"], ids[index])
+                self.assertEqual(by_ref[number]["text"], blocks[index]["text"])
+
+    def test_attribution_evidence_survives_crowded_direct_window(self) -> None:
+        blocks = [{"evidence_id": f"EV-{i}", "source_type": "table", "text": "bias current"} for i in range(30)]
+        blocks.append({"evidence_id": "EV-owner", "source_type": "paragraph", "text": "Specimen name follows."})
+        ids = {block["evidence_id"] for block in blocks}
+        selected, manifest = _neighbor_context(blocks, ids, "device_performance", attribution_ids=frozenset({"EV-owner"}))
+        self.assertIn("EV-owner", {block["evidence_id"] for block in selected})
+        self.assertEqual(len(selected), 24)
+        self.assertEqual(manifest["omitted_direct_block_count"], 7)
 
     def test_prompt_assembly_is_deterministic(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

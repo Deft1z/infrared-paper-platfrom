@@ -11,7 +11,7 @@ from infrared_extraction.skill_policy import load_model_core
 from .enum_policy import is_forbidden_enum_fallback, load_enum_policy
 
 
-ASSEMBLER_VERSION = "1.0-record-evidence"
+ASSEMBLER_VERSION = "1.1-attribution-evidence"
 EVIDENCE_TEXT_MAX_CHARS = 2_800
 
 
@@ -120,17 +120,36 @@ def assemble_professional_prompt(
         for module in modules
     ]
     evidence_ref_map = {item["evidence_id"]: index for index, item in enumerate(request["evidence_blocks"], 1)}
+    reference_keys = {
+        "evidence_ids": "evidence_refs",
+        "source_state_evidence_ids": "source_state_evidence_refs",
+        "context_evidence_ids": "context_evidence_refs",
+    }
+
     def refs(value: Any) -> Any:
-        if isinstance(value, dict):
-            return {("evidence_refs" if key == "evidence_ids" else key): ([evidence_ref_map[eid] for eid in item if eid in evidence_ref_map] if key == "evidence_ids" and isinstance(item, list) else refs(item)) for key, item in value.items()}
-        if isinstance(value, list): return [refs(item) for item in value]
-        return value
+        if isinstance(value, list):
+            return [refs(item) for item in value]
+        if not isinstance(value, dict):
+            return value
+        result = {}
+        for key, item in value.items():
+            if key == "omitted_direct_evidence_ids":
+                continue  # The compact prompt carries the omission count. The trace retains full IDs.
+            if key in reference_keys:
+                name = reference_keys[key]
+                result[name] = [evidence_ref_map[eid] for eid in item if eid in evidence_ref_map]
+                if len(result[name]) < len(item):
+                    result[name + "_omitted_count"] = len(item) - len(result[name])
+            else:
+                result[key] = refs(item)
+        return result
+
     prompt_blocks = []
     for index, block in enumerate(request["evidence_blocks"], 1):
         item = {key: value for key, value in block.items() if key in {
             "source_type", "section", "source_locator", "parser_page_index",
             "pdf_page_number", "text", "table_rows", "image_path", "image_polygon",
-            "vision_analysis", "vision_status", "vision_analysis_quality",
+            "vision_analysis", "vision_status", "vision_analysis_quality", "task_evidence_role",
         }}
         vision_metadata = block.get("metadata") if isinstance(block.get("metadata"), dict) else {}
         for key in ("vision_analysis", "vision_status", "vision_analysis_quality"):

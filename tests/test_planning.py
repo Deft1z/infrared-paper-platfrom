@@ -85,7 +85,7 @@ class PlanningTests(unittest.TestCase):
             self.assertIn("material.Equipment", request["target_tables"])
             self.assertIn("device.Equipment", request["target_tables"])
             prompt = prompt_path.read_text(encoding="utf-8")
-            self.assertIn("篇内规划智能体", prompt)
+            self.assertIn("篇内抽取规划智能体", prompt)
             self.assertIn("task_tables", prompt)
             self.assertIn("device.Performance_IV", prompt)
 
@@ -98,6 +98,23 @@ class PlanningTests(unittest.TestCase):
             issues = validate_paper_map(data, run)
             self.assertIn("TABLE_TASK_MISMATCH", {issue.code for issue in issues})
             self.assertIn("UNKNOWN_EVIDENCE_ID", {issue.code for issue in issues})
+
+    def test_planner_table_selection_survives_normalization_and_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            run, ids = self._run(Path(directory))
+            plan = valid_map("paper-001", ids)
+            for targets, expected in [
+                (["material.Sample_Master"], ["material.Sample_Master"]),
+                (["sample_master", "MBE_Growth"], ["material.Sample_Master", "material.MBE_Growth"]),
+                ([], []),
+                (["device.Performance_IV"], ["device.Performance_IV"]),
+            ]:
+                with self.subTest(targets=targets):
+                    plan["tasks"][0]["target_tables"] = targets
+                    normalized, _ = normalize_paper_map_result(plan)
+                    self.assertEqual(normalized["tasks"][0]["target_tables"], expected)
+                    errors = [issue for issue in validate_paper_map(normalized, run) if issue.severity == "error"]
+                    self.assertEqual(bool(errors), not expected or "device.Performance_IV" in expected)
 
     def test_valid_response_publishes_map_report_and_review(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -120,6 +137,25 @@ class PlanningTests(unittest.TestCase):
             "normalized_value": 185, "normalized_unit": "degC", "evidence_ids": [], "confidence": 0.9,
         }
         self.assertTrue(list(validator.iter_errors(value)))
+
+    def test_missing_entity_or_link_provenance_is_never_borrowed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            run, ids = self._run(Path(directory))
+            plan = valid_map("paper-001", ids)
+            sample = plan["entities"]["samples"][0]
+            del sample["source_state"]
+            device = plan["entities"]["devices"][0]
+            del device["source_state_evidence_ids"]
+            del device["sample_link"]["evidence_ids"]
+            normalized, _ = normalize_paper_map_result(plan)
+            self.assertEqual(normalized["source_state"], "original_experiment")
+            self.assertEqual(normalized["entities"]["samples"][0]["source_state"], "uncertain")
+            device = normalized["entities"]["devices"][0]
+            self.assertEqual((device["source_state"], device["source_state_evidence_ids"]), ("uncertain", []))
+            self.assertEqual(device["sample_link"], {"status": "uncertain", "sample_temp_id": None, "evidence_ids": []})
+            self.assertFalse(any(issue.severity == "error" for issue in validate_paper_map(normalized, run)))
+            device["source_state"] = "original_experiment"
+            self.assertTrue(any(issue.severity == "error" for issue in validate_paper_map(normalized, run)))
 
     def test_provider_aliases_are_normalized_before_paper_map_validation(self) -> None:
         raw = {

@@ -44,7 +44,7 @@ TASK_TABLES: dict[str, set[str]] = {
     },
 }
 
-# Provider-facing compatibility vocabulary.  The canonical Paper Map contract
+# Provider-facing compatibility vocabulary.  The canonical extraction plan contract
 # remains deliberately small; these aliases only make model output
 # interoperable before local schema validation.
 PAPER_MAP_SCOPE_ALIASES = {
@@ -253,7 +253,7 @@ def prepare_paper_map(
         raise ValueError(f"Expected one paper_id in evidence layer, found {sorted(paper_ids)}")
     paper_id = paper_ids.pop()
     contract_lock = _load_json(root / "contracts" / "CONTRACT_LOCK.json")
-    paper_map_schema = _load_json(root / "contracts" / "runtime" / "paper_map.schema.json")
+    paper_map_schema = _load_json(root / "contracts" / "runtime" / "extraction_plan.schema.json")
     request = {
         "schema_version": RUNTIME_VERSION,
         "paper_id": paper_id,
@@ -262,10 +262,10 @@ def prepare_paper_map(
         "entity_ids": [],
         "entities": [],
         "target_tables": sorted(set().union(*TASK_TABLES.values())),
-        "task_context": {"purpose": "identify paper scope, entities, relations, and downstream mining tasks"},
+        "task_context": {"purpose": "分清本文与引用资料中的对象，为可执行的专业任务指定实体、目标表和所需证据。"},
         "table_contracts": {},
         "evidence_blocks": [_prompt_evidence(block) for block in blocks],
-        "unit_policy": "No field-value extraction or unit conversion is performed during Paper Map planning.",
+        "unit_policy": "Field-value extraction and unit conversion are handled after per-paper extraction planning.",
         "contract_versions": {
             "business_contract": contract_lock["lock_version"],
             "runtime_contract": RUNTIME_VERSION,
@@ -304,10 +304,10 @@ def prepare_paper_map(
         "task_context": request["task_context"], "contract_versions": request["contract_versions"],
         "task_tables": {family: sorted(tables) for family, tables in TASK_TABLES.items()},
     }
-    template = (root / "configs" / "prompts" / "paper_map.md").read_text(encoding="utf-8")
-    prompt = template.replace("{{PAPER_MAP_SCHEMA}}", json.dumps(compact_schema, ensure_ascii=False, separators=(",", ":")))
-    prompt = prompt.replace("{{PAPER_MAP_REQUEST}}", json.dumps(compact_request, ensure_ascii=False, separators=(",", ":")))
-    components = ["configs/prompts/paper_map.md", "contracts/runtime/paper_map.schema.json"]
+    template = (root / "configs" / "prompts" / "extraction_plan.md").read_text(encoding="utf-8")
+    prompt = template.replace("{{EXTRACTION_PLAN_CONTRACT}}", json.dumps(compact_schema, ensure_ascii=False, separators=(",", ":")))
+    prompt = prompt.replace("{{EXTRACTION_PLAN_INPUT}}", json.dumps(compact_request, ensure_ascii=False, separators=(",", ":")))
+    components = ["configs/prompts/extraction_plan.md", "contracts/runtime/extraction_plan.schema.json"]
     skill_manifest = None
     if include_skill_core:
         skill_core, skill_manifest = load_model_core(root)
@@ -324,7 +324,7 @@ def prepare_paper_map(
 
 
 def normalize_paper_map_result(data: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, str]]]:
-    """Normalize common provider aliases into the frozen Paper Map contract.
+    """Normalize common provider aliases into the frozen extraction plan contract.
 
     This is intentionally a narrow compatibility layer, not a semantic
     repairer.  It changes spelling/shape aliases that are unambiguous and
@@ -360,6 +360,20 @@ def normalize_paper_map_result(data: dict[str, Any]) -> tuple[dict[str, Any], li
         if match and match.group(1).upper() == prefix:
             return f"{prefix}{int(match.group(2)):02d}"
         return f"{prefix}{index:02d}"
+
+    def normalize_entity_source(item: dict[str, Any], path: str) -> None:
+        evidence = unique(item.get("source_state_evidence_ids"))
+        state = canonical(item.get("source_state"), PAPER_MAP_SOURCE_STATE_ALIASES, "uncertain")
+        if state not in PAPER_MAP_SOURCE_STATES or not evidence:
+            state = "uncertain"
+        if item.get("source_state") != state:
+            note(path + "/source_state", f"normalized entity source classification to {state!r}")
+        item["source_state"] = state
+        item["source_state_evidence_ids"] = evidence
+        if not evidence:
+            item["source_state_reason"] = "缺少可独立核对该对象来源的证据。"
+        else:
+            item["source_state_reason"] = str(item.get("source_state_reason") or "依据该对象的来源证据分类。")
 
     # Some providers return scope as an object containing paper_type and
     # summary.  The database contract only stores the controlled scope value.
@@ -443,11 +457,7 @@ def normalize_paper_map_result(data: dict[str, Any]) -> tuple[dict[str, Any], li
             note(f"/entities/samples/{index - 1}/entity_status", f"mapped entity status {old_status!r} to {item['entity_status']!r}")
         item["object_type"] = canonical(item.get("object_type"), PAPER_MAP_SAMPLE_TYPE_ALIASES, "other")
         item["inclusion_status"] = canonical(item.get("inclusion_status"), PAPER_MAP_INCLUSION_ALIASES, "unresolved")
-        item["source_state"] = canonical(item.get("source_state"), PAPER_MAP_SOURCE_STATE_ALIASES, expected_source_state)
-        if item["source_state"] not in PAPER_MAP_SOURCE_STATES:
-            item["source_state"] = "uncertain"
-        item["source_state_evidence_ids"] = item.get("source_state_evidence_ids") if isinstance(item.get("source_state_evidence_ids"), list) and item.get("source_state_evidence_ids") else item["evidence_ids"]
-        item["source_state_reason"] = str(item.get("source_state_reason") or "entity-level source classification")
+        normalize_entity_source(item, f"/entities/samples/{index - 1}")
         samples.append({key: item[key] for key in ("temp_id", "aliases", "description", "evidence_ids", "entity_status", "object_type", "inclusion_status", "source_state", "source_state_evidence_ids", "source_state_reason")})
 
     devices: list[dict[str, Any]] = []
@@ -469,18 +479,14 @@ def normalize_paper_map_result(data: dict[str, Any]) -> tuple[dict[str, Any], li
         item["entity_status"] = canonical(old_status, PAPER_MAP_ENTITY_STATUS_ALIASES, "uncertain")
         item["object_type"] = canonical(item.get("object_type"), PAPER_MAP_DEVICE_TYPE_ALIASES, "other")
         item["inclusion_status"] = canonical(item.get("inclusion_status"), PAPER_MAP_INCLUSION_ALIASES, "unresolved")
-        item["source_state"] = canonical(item.get("source_state"), PAPER_MAP_SOURCE_STATE_ALIASES, expected_source_state)
-        if item["source_state"] not in PAPER_MAP_SOURCE_STATES:
-            item["source_state"] = "uncertain"
-        item["source_state_evidence_ids"] = item.get("source_state_evidence_ids") if isinstance(item.get("source_state_evidence_ids"), list) and item.get("source_state_evidence_ids") else item["evidence_ids"]
-        item["source_state_reason"] = str(item.get("source_state_reason") or "entity-level source classification")
+        normalize_entity_source(item, f"/entities/devices/{index - 1}")
         link = item.get("sample_link")
         if not isinstance(link, dict):
             link = {}
         link = dict(link)
         old_sample = link.get("sample_temp_id") or link.get("sample_id") or item.get("sample_id")
         if old_sample:
-            link["sample_temp_id"] = id_map.get(str(old_sample), normalize_temp_id(old_sample, "S", 1))
+            link["sample_temp_id"] = id_map.get(str(old_sample), str(old_sample))
             link.pop("sample_id", None)
         else:
             link["sample_temp_id"] = None
@@ -489,8 +495,13 @@ def normalize_paper_map_result(data: dict[str, Any]) -> tuple[dict[str, Any], li
             link_status = "linked" if link.get("sample_temp_id") else "uncertain"
         if link_status != link.get("status"):
             note(f"/entities/devices/{index - 1}/sample_link/status", "normalized provider sample-link status")
+        link["evidence_ids"] = unique(link.get("evidence_ids"))
+        if link_status == "linked" and not link["evidence_ids"]:
+            link_status = "uncertain"
+            note(f"/entities/devices/{index - 1}/sample_link", "missing evidence for the proposed sample link")
+        if link_status != "linked":
+            link["sample_temp_id"] = None
         link["status"] = link_status
-        link["evidence_ids"] = link.get("evidence_ids") if isinstance(link.get("evidence_ids"), list) else item["evidence_ids"][:3]
         item.pop("sample_id", None)
         item["sample_link"] = {key: link[key] for key in ("status", "sample_temp_id", "evidence_ids")}
         devices.append({key: item[key] for key in ("temp_id", "aliases", "description", "evidence_ids", "entity_status", "object_type", "inclusion_status", "source_state", "source_state_evidence_ids", "source_state_reason", "sample_link")})
@@ -529,6 +540,8 @@ def normalize_paper_map_result(data: dict[str, Any]) -> tuple[dict[str, Any], li
     normalized["relations"] = relations
 
     tasks: list[dict[str, Any]] = []
+    task_id_map: dict[str, str] = {}
+    ineligible_ids = {item["temp_id"] for item in [*samples, *devices]} - eligible_entity_ids
     for index, raw in enumerate(normalized.get("tasks") or [], start=1):
         if not isinstance(raw, dict):
             continue
@@ -536,15 +549,24 @@ def normalize_paper_map_result(data: dict[str, Any]) -> tuple[dict[str, Any], li
         task_id = str(item.get("task_id") or f"T{index:02d}")
         match = re.fullmatch(r"T0*(\d+)", task_id, flags=re.I)
         item["task_id"] = f"T{int(match.group(1)):02d}" if match else f"T{index:02d}"
+        task_id_map[task_id] = item["task_id"]
         old_type = item.get("task_type") or item.get("type")
         task_type = canonical(old_type, PAPER_MAP_TASK_ALIASES)
         item["task_type"] = task_type
-        if task_type in TASK_TABLES:
-            item["target_tables"] = sorted(TASK_TABLES[task_type])
-        else:
-            item["target_tables"] = item.get("target_tables") if isinstance(item.get("target_tables"), list) else []
+        # Preserve the planner's selection. Unknown or empty targets go to
+        # validation so the planner can correct them on a subsequent attempt.
+        targets = unique(item.get("target_tables"))
+        allowed = TASK_TABLES.get(task_type, set())
+        table_aliases = {name.lower(): name for name in allowed}
+        for name in allowed:
+            short = name.split(".")[-1].lower()
+            if sum(other.split(".")[-1].lower() == short for other in allowed) == 1:
+                table_aliases[short] = name
+        item["target_tables"] = unique([table_aliases.get(str(name).strip().lower(), name) for name in targets])
+        if item["target_tables"] != targets:
+            note(f"/tasks/{index - 1}/target_tables", "qualified table names within the selected task family")
         requested_entity_ids = unique([id_map.get(str(value), str(value)) for value in (item.get("entity_ids") or [])])
-        item["entity_ids"] = [value for value in requested_entity_ids if value in eligible_entity_ids]
+        item["entity_ids"] = [value for value in requested_entity_ids if value not in ineligible_ids]
         if len(item["entity_ids"]) != len(requested_entity_ids):
             note(f"/tasks/{index - 1}/entity_ids", "removed context-only or excluded entities from structured extraction tasks")
         item["evidence_ids"] = unique(item.get("evidence_ids"))
@@ -570,7 +592,7 @@ def normalize_paper_map_result(data: dict[str, Any]) -> tuple[dict[str, Any], li
             "kind": canonical(item.get("kind"), {"entity": "entity_count", "link": "sample_device_link", "source": "source_quality"}, "other"),
             "description": str(item.get("description") or item.get("issue") or "unresolved planning issue"),
             "evidence_ids": unique(item.get("evidence_ids")),
-            "affects": unique(item.get("affects")),
+            "affects": unique([task_id_map.get(str(ref), id_map.get(str(ref), ref)) for ref in unique(item.get("affects"))]),
         })
     normalized["unresolved"] = unresolved
     normalized["scope_evidence_ids"] = unique(normalized.get("scope_evidence_ids"))
@@ -584,116 +606,120 @@ def normalize_paper_map_result(data: dict[str, Any]) -> tuple[dict[str, Any], li
 
 
 def build_deterministic_paper_map(run_dir: Path, project_root: Path | None = None) -> dict[str, Any]:
-    """Build a contract-valid routing map when a model cannot obey T00.
+    """Route explicit subject–method or subject–measurement clues after planning fails.
 
-    This is deliberately conservative: it creates at most one grouped sample
-    and one grouped device anchor, cites only existing evidence IDs, and uses
-    the fixed task-to-table registry above.  It is a routing fallback, not a
-    replacement for semantic field extraction.  Keeping this fallback local
-    prevents one malformed Paper Map response from discarding all downstream
-    task results.
+    A group is a reading assignment. Only semantic review can establish which
+    entities it describes or whether a detector came from a particular sample.
     """
     blocks = load_evidence(run_dir)
-    paper_id = str(blocks[0]["paper_id"])
-    block_by_id = {str(block["evidence_id"]): block for block in blocks}
-    nonempty = [block for block in blocks if str(block.get("text", "")).strip() or block.get("table_rows")]
-    all_text = " ".join(str(block.get("text", "")) for block in nonempty).lower()
-
-    def select(terms: tuple[str, ...], limit: int = 6) -> list[str]:
-        selected: list[str] = []
-        for block in nonempty:
-            haystack = " ".join([
-                str(block.get("text", "")),
-                str(block.get("section", "")),
-                str(block.get("source_locator", "")),
-                " ".join(" | ".join(str(cell) for cell in row) for row in (block.get("table_rows") or [])),
-            ]).lower()
-            if any(term in haystack for term in terms):
-                evidence_id = str(block["evidence_id"])
-                if evidence_id not in selected:
-                    selected.append(evidence_id)
-            if len(selected) >= limit:
-                break
-        if not selected and nonempty:
-            selected.append(str(nonempty[0]["evidence_id"]))
-        return selected
-
-    material_evidence = select(("hgcdte", "hg1", "cdte", "epitax", "material", "substrate", "growth"))
-    device_evidence = select(("detector", "photodiode", "device", "focal-plane", "fpa", "junction", "diode", "array"))
-    scope_evidence = select(("abstract", "introduction", "conclusion", "summary"), limit=4) or material_evidence
-    has_device = any(term in all_text for term in ("detector", "photodiode", "focal-plane", "fpa", "junction", "diode", "array"))
-    has_growth = any(term in all_text for term in ("growth", "epitax", "mbe", "lpe", "mocvd", "bridgman", "thm", "substrate"))
-    has_characterization = any(term in all_text for term in ("hall", "ftir", "photoluminescence", "pl ", "xrd", "mobility", "carrier concentration", "spectral response"))
-    has_fabrication = any(term in all_text for term in ("fabricat", "etch", "passivat", "metall", "implant", "mesa", "hybrid", "junction"))
-    has_performance = any(term in all_text for term in ("dark current", "noise", "responsivity", "detectivity", "quantum efficiency", "netd", "spectral response", "performance"))
-
-    review_markers = ("review", "overview", "survey", "modeling", "simulation", "simulated")
-    experiment_markers = ("experiment", "fabricated", "measured", "grown", "we report", "was measured")
-    has_review = any(marker in all_text for marker in review_markers)
-    has_experiment = any(marker in all_text for marker in experiment_markers)
-    scope = "mixed" if has_review and has_experiment else "review_or_background" if has_review else "original_experiment" if has_experiment else "uncertain"
+    material = re.compile(
+        r"\b(?:hgcdte|mct|cdte|samples?|specimens?|films?|wafers?|layers?|crystals?|substrates?)\b"
+        r"|mercury cadmium telluride|碲镉汞|样品|晶片|薄膜|外延层|衬底", re.I)
+    device = re.compile(
+        r"\b(?:photodiodes?|diodes?|detectors?|devices?|fpa|focal[- ]plane arrays?)\b"
+        r"|探测器|二极管|焦平面阵列|器件", re.I)
+    # All patterns for one table must match the same block. A growth method
+    # alone can establish a master field; its process table needs another clue.
+    signals = {
+        "material_growth": (material, {
+            "material.Sample_Master": (r"\b(?:grown|growth|epitax\w*|mbe|lpe|mocvd|bridgman|anneal\w*|doped)\b|外延|生长|掺杂|退火",),
+            "material.MBE_Growth": (r"\bmbe\b|molecular[- ]beam epitaxy|分子束外延",
+                                    r"\b(?:flux|rheed|bep|growth rate|substrate temperature)\b|束流|衬底温度|生长速率"),
+            "material.LPE_Growth": (r"\blpe\b|liquid[- ]phase epitaxy|液相外延",
+                                    r"\b(?:solvent|melt|cooling rate|growth temperature)\b|溶剂|熔体|降温速率|生长温度"),
+            "material.MOCVD_Growth": (r"\bmocvd\b|metal.?organic (?:chemical )?vapou?r deposition|金属有机化学气相沉积",
+                                      r"\b(?:carrier gas|reactor pressure|growth temperature|flow rate)\b|载气|反应器压力|生长温度|流量"),
+            "material.Bulk_Growth": (r"\bbridgman\b|布里奇曼",),
+            "material.Doping": (r"\bdop(?:ed|ing|ant)\b|掺杂", r"\bdoped with\b|implant dose|dopant source|掺杂剂|注入剂量"),
+            "material.Anneal": (r"\banneal\w*\b|退火", r"\bambient\b|\d\s*(?:°|℃|hours?\b|min\b)|气氛|退火时间|退火温度"),
+        }),
+        "material_characterization": (material, {
+            "material.Electrical_Properties": (r"\b(?:hall|mobility|carrier concentration|resistivity)\b|霍尔|迁移率|载流子浓度|电阻率",),
+            "material.Optical_Properties": (r"\b(?:ftir|photoluminescence)\b|光致发光|傅里叶变换红外",),
+            "material.Surface_Morphology": (r"\b(?:xrd|afm|rms roughness)\b|射线衍射|原子力显微镜|表面粗糙度",),
+        }),
+        "device_fabrication": (device, {
+            "device.Device_Master": (r"\bfabricat\w*\b|制备",),
+            "device.Etching_Process": (r"\betch\w*\b|刻蚀",),
+            "device.Passivation": (r"\bpassivat\w*\b|钝化",),
+            "device.Junction_Formation": (r"\bimplant\w*\b|离子注入",),
+            "device.Metallization": (r"\bmetalli[sz]\w*\b|金属化",),
+            "device.Hybridization": (r"\bhybridi[sz]\w*\b|倒装互连",),
+        }),
+        "device_performance": (device, {
+            "device.Performance_IV": (r"\bdark current\b|暗电流",),
+            "device.Performance_Spectral": (r"\b(?:responsivity|spectral response)\b|响应率|光谱响应",),
+            "device.Performance_Detectivity": (r"\bdetectivity\b|探测率",),
+            "device.Performance_Noise": (r"\b(?:noise spectrum|noise current)\b|噪声谱|噪声电流",),
+            "device.Performance_FPA": (r"\bnetd\b|噪声等效温差",),
+        }),
+    }
+    citations = re.compile(r"\b(?:references|bibliography|works cited)\b|参考文献", re.I)
+    indirect = re.compile(
+        r"\b(?:prior work|previous studies|this review|simulat(?:ed|ions?)|theoretical predictions?)\b"
+        r"|据文献|文献(?:报道|报告)|已有研究|本综述|模拟(?:结果|计算)|仿真(?:结果|计算)", re.I)
+    by_task: dict[str, list[str]] = {name: [] for name in signals}
+    by_table: dict[str, set[str]] = {name: set() for name in signals}
+    for block in blocks:
+        if citations.search(str(block.get("section") or "")):
+            continue
+        # Match the words actually present in the block, including original
+        # table cells. A heading, filename or page locator is not object evidence.
+        cells = [str(cell) for row in block.get("table_rows") or [] for cell in row]
+        text = " ".join([str(block.get("text") or ""), *cells])
+        if CITED_MARKER_RE.search(text) or indirect.search(text):
+            continue
+        for name, (subject, tables) in signals.items():
+            if not subject.search(text):
+                continue
+            targets = {table for table, patterns in tables.items()
+                       if all(re.search(pattern, text, re.I) for pattern in patterns)}
+            if targets:
+                by_table[name].update(targets)
+                by_task[name].append(str(block["evidence_id"]))
 
     entities: dict[str, list[dict[str, Any]]] = {"samples": [], "devices": []}
-    if material_evidence:
-        entities["samples"].append({
-            "temp_id": "S01", "aliases": ["HgCdTe"],
-            "description": "HgCdTe material/sample evidence group",
-            "evidence_ids": material_evidence, "entity_status": "grouped",
-        })
-    if has_device and device_evidence:
-        entities["devices"].append({
-            "temp_id": "D01", "aliases": ["detector"],
-            "description": "HgCdTe detector/device evidence group",
-            "evidence_ids": device_evidence, "entity_status": "grouped",
-            "sample_link": {
-                "status": "uncertain" if not entities["samples"] else "linked",
-                "sample_temp_id": "S01" if entities["samples"] else None,
-                "evidence_ids": device_evidence[:3],
-            },
-        })
-
-    domains = {
-        "material_growth": bool(has_growth or entities["samples"]),
-        "material_characterization": bool(has_characterization),
-        "device_fabrication": bool(has_fabrication or entities["devices"]),
-        "device_performance": bool(has_performance or entities["devices"]),
-    }
     tasks: list[dict[str, Any]] = []
-    task_number = 1
-    for task_type, enabled in domains.items():
-        if not enabled:
+    groups = (("samples", "material_", "S01", "材料"), ("devices", "device_", "D01", "器件"))
+    for key, prefix, temp_id, label in groups:
+        matches = {k: ids for k, ids in by_task.items() if ids and k.startswith(prefix)}
+        if not matches:
             continue
-        entity_ids = [item["temp_id"] for item in entities["samples"]] if task_type.startswith("material_") else [item["temp_id"] for item in entities["devices"]]
-        evidence_ids = material_evidence if task_type.startswith("material_") else device_evidence
-        if not entity_ids:
-            entity_ids = []
-        if not evidence_ids:
-            evidence_ids = scope_evidence
-        tasks.append({
-            "task_id": f"T{task_number:02d}", "task_type": task_type,
-            "entity_ids": entity_ids, "target_tables": sorted(TASK_TABLES[task_type]),
-            "evidence_ids": evidence_ids, "rationale": "deterministic fallback routing; semantic values remain task-level candidates",
-            "status": "recommended" if entity_ids else "optional",
-        })
-        task_number += 1
-
-    relations: list[dict[str, Any]] = []
-    if entities["samples"] and entities["devices"]:
-        relations.append({
-            "subject_id": "D01", "predicate": "derived_from", "object_id": "S01",
-            "evidence_ids": device_evidence[:3], "confidence": 0.5,
-        })
+        ids = list(dict.fromkeys(e for evidence in matches.values() for e in evidence))
+        entity = {
+            "temp_id": temp_id, "aliases": [], "object_type": "other", "entity_status": "grouped",
+            "inclusion_status": "unresolved", "source_state": "uncertain",
+            "description": f"待核{label}线索，具体对象名称、数量与归属尚待核实。",
+            "source_state_reason": "自动匹配仅定位原文中的线索，尚未判定实验归属。",
+            "evidence_ids": ids, "source_state_evidence_ids": [],
+        }
+        if key == "devices":
+            entity["sample_link"] = {"status": "uncertain", "sample_temp_id": None, "evidence_ids": []}
+        entities[key].append(entity)
+        for task_type, evidence_ids in matches.items():
+            tasks.append({
+                "task_id": f"T{len(tasks) + 1:02d}", "task_type": task_type,
+                "entity_ids": [temp_id], "target_tables": sorted(by_table[task_type]),
+                "evidence_ids": evidence_ids, "status": "optional",
+                "rationale": "根据同一原文块内的对象和工艺或测量线索分派目标表。提出候选前需核实对象、条件及来源。",
+            })
+    matched = {e for ids in by_task.values() for e in ids}
+    cited_ids = [str(block["evidence_id"]) for block in blocks if block["evidence_id"] in matched]
+    reason = ("自动匹配到与专业任务有关的原文线索，实体数量、实验归属及对象间关系仍需核验。"
+              if tasks else "未匹配到同一原文块内的对象与专业工艺或测量线索，需人工复读全文。")
     return {
-        "schema_version": RUNTIME_VERSION, "paper_id": paper_id,
-        "scope": scope, "source_state": PAPER_MAP_SOURCE_STATE_BY_SCOPE.get(scope, "uncertain"), "scope_evidence_ids": scope_evidence,
-        "domains": domains, "entities": entities, "relations": relations,
-        "tasks": tasks, "unresolved": [],
+        "schema_version": RUNTIME_VERSION, "paper_id": str(blocks[0]["paper_id"]),
+        "scope": "uncertain", "source_state": "uncertain", "scope_evidence_ids": [],
+        "domains": {name: bool(ids) for name, ids in by_task.items()},
+        "entities": entities, "relations": [], "tasks": tasks,
+        "unresolved": [{"issue_id": "U01", "kind": "scope", "description": "未取得有效的篇内抽取规划。" + reason,
+                        "evidence_ids": cited_ids, "affects": [t["task_id"] for t in tasks]}],
     }
 
 
 def validate_paper_map(data: dict[str, Any], run_dir: Path, project_root: Path | None = None) -> list[ValidationIssue]:
     root = (project_root or _project_root()).resolve()
-    schema = _load_json(root / "contracts" / "runtime" / "paper_map.schema.json")
+    schema = _load_json(root / "contracts" / "runtime" / "extraction_plan.schema.json")
     Draft202012Validator.check_schema(schema)
     issues: list[ValidationIssue] = []
     validator = Draft202012Validator(schema)
@@ -719,7 +745,7 @@ def validate_paper_map(data: dict[str, Any], run_dir: Path, project_root: Path |
             issues.append(ValidationIssue("error", "DUPLICATE_ENTITY_ID", f"/entities/{label}s", f"Duplicate {label} temp_id"))
 
     blocks_by_id = {block["evidence_id"]: block for block in blocks}
-    # Paper Map IDs are temporary, but aliases still need to be disjoint. An
+    # The plan's entity IDs are temporary, but aliases still need to be disjoint. An
     # overlap is a review warning rather than a hard error because a paper may
     # deliberately reuse a generic label such as "device".
     alias_owners: dict[str, str] = {}
@@ -819,29 +845,29 @@ def _render_review(data: dict[str, Any], blocks: list[dict[str, Any]], issues: l
     sample_html = "".join(
         f"<section><h3>{html.escape(item['temp_id'])}: {html.escape(item['description'])}</h3><p>Aliases: {html.escape(', '.join(item['aliases']) or '(none)')} · entity={html.escape(item['entity_status'])} · type={html.escape(item['object_type'])} · inclusion={html.escape(item['inclusion_status'])} · source={html.escape(item['source_state'])}</p><p>{html.escape(item['source_state_reason'])}</p>{evidence_list(item['source_state_evidence_ids'])}</section>"
         for item in data["entities"]["samples"]
-    ) or "<p>No sample entities proposed.</p>"
+    ) or "<p>本次规划未列出材料样品。</p>"
     device_html = "".join(
         f"<section><h3>{html.escape(item['temp_id'])}: {html.escape(item['description'])}</h3><p>Aliases: {html.escape(', '.join(item['aliases']) or '(none)')} · type={html.escape(item['object_type'])} · inclusion={html.escape(item['inclusion_status'])} · source={html.escape(item['source_state'])} · sample={html.escape(str(item['sample_link']['sample_temp_id']))} ({html.escape(item['sample_link']['status'])})</p><p>{html.escape(item['source_state_reason'])}</p>{evidence_list(item['source_state_evidence_ids'])}</section>"
         for item in data["entities"]["devices"]
-    ) or "<p>No device entities proposed.</p>"
+    ) or "<p>本次规划未列出器件。</p>"
     task_html = "".join(
         f"<section><h3>{html.escape(task['task_id'])}: {html.escape(task['task_type'])}</h3><p>Entities: {html.escape(', '.join(task['entity_ids']) or '(paper)')}</p><p>Tables: {html.escape(', '.join(task['target_tables']))}</p><p>{html.escape(task['rationale'])}</p>{evidence_list(task['evidence_ids'])}</section>"
         for task in data["tasks"]
     )
-    issue_html = "".join(f"<li class='{issue.severity}'>{html.escape(issue.severity.upper())} {html.escape(issue.code)} {html.escape(issue.path)} — {html.escape(issue.message)}</li>" for issue in issues) or "<li>No validation issues.</li>"
-    return f"""<!doctype html><html><head><meta charset='utf-8'><title>Paper Map {html.escape(data['paper_id'])}</title>
+    issue_html = "".join(f"<li class='{issue.severity}'>{html.escape(issue.severity.upper())} {html.escape(issue.code)} {html.escape(issue.path)} — {html.escape(issue.message)}</li>" for issue in issues) or "<li>校验通过。</li>"
+    return f"""<!doctype html><html><head><meta charset='utf-8'><title>篇内抽取规划 · {html.escape(data['paper_id'])}</title>
 <style>body{{font:15px/1.5 system-ui;max-width:1200px;margin:2rem auto;padding:0 1rem}}section{{border:1px solid #ddd;border-radius:8px;padding:.7rem 1rem;margin:.8rem 0}}code{{color:#134e8e}}blockquote{{background:#f6f8fa;padding:.5rem;margin:.35rem 0}}.error{{color:#b42318}}.warning{{color:#9a6700}}</style></head><body>
-<h1>Paper Map Review</h1><p><b>Paper:</b> {html.escape(data['paper_id'])} · <b>Scope:</b> {html.escape(data['scope'])}</p>
-<h2>Validation</h2><ul>{issue_html}</ul><h2>Samples</h2>{sample_html}<h2>Devices</h2>{device_html}<h2>Mining tasks</h2>{task_html}</body></html>"""
+<h1>篇内抽取规划</h1><p><b>文献编号</b> {html.escape(data['paper_id'])} · <b>文献范围</b> {html.escape(data['scope'])}</p>
+<h2>规划校验</h2><ul>{issue_html}</ul><h2>材料样品</h2>{sample_html}<h2>器件</h2>{device_html}<h2>抽取任务</h2>{task_html}</body></html>"""
 
 
 def validate_and_publish_paper_map(response_path: Path, run_dir: Path, project_root: Path | None = None) -> tuple[Path, Path, Path]:
     run_dir = run_dir.resolve()
     data = _load_json(response_path.resolve())
     if not isinstance(data, dict):
-        raise ValueError("Paper Map response must be a JSON object")
+        raise ValueError("篇内抽取规划结果必须是 JSON 对象")
     # Direct CLI callers may pass the raw provider response.  Normalize here
-    # as well as in the workflow so the persisted Paper Map always contains
+    # as well as in the workflow so the persisted extraction plan always contains
     # the deterministic source_state field.
     data, _ = normalize_paper_map_result(data)
     issues = validate_paper_map(data, run_dir, project_root)
@@ -857,7 +883,7 @@ def validate_and_publish_paper_map(response_path: Path, run_dir: Path, project_r
     _write_json(report_path, report)
     if not report["valid"]:
         summary = "; ".join(f"{item['path']}: {item['message']}" for item in report["issues"][:20])
-        raise ValueError(f"Paper Map validation failed: {summary}; full report: {report_path}")
+        raise ValueError(f"篇内抽取规划校验失败：{summary}。校验报告：{report_path}")
     paper_map_path = run_dir / "paper_map.json"
     _write_json(paper_map_path, data)
     review_path = run_dir / "paper_map_review.html"

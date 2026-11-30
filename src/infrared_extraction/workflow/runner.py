@@ -36,7 +36,6 @@ from infrared_extraction.planning import (
     prepare_paper_map,
     validate_and_publish_paper_map,
 )
-from infrared_extraction.planning.paper_map import TASK_TABLES
 from infrared_extraction.quality import build_quantitative_coverage_report
 from infrared_extraction.skill_policy import load_model_core
 from scripts.audit_source_quality_gate import inspect as inspect_paper_source, write_outputs as write_quality_outputs
@@ -419,6 +418,7 @@ def build_execution_map(run_dir: Path, paper_map: dict[str, Any]) -> dict[str, A
             selected_evidence = [eid for eid in task.get("evidence_ids", []) if eid in expanded] or task.get("evidence_ids", [])
             child = dict(task)
             if len(batches) > 1:
+                child["planning_task_id"] = task["task_id"]
                 child["task_id"] = f"{task['task_id']}-B{batch_index:02d}"
                 child["entity_ids"] = batch
                 child["evidence_ids"] = selected_evidence
@@ -426,93 +426,80 @@ def build_execution_map(run_dir: Path, paper_map: dict[str, Any]) -> dict[str, A
             new_tasks.append(child)
     execution["tasks"] = new_tasks
 
-    # Master entities are workflow anchors, not optional side effects of a
-    # process/performance task.  A paper may contain characterization or
-    # performance evidence without containing a growth/fabrication task, and
-    # the previous design then left child records orphaned.  Run one bounded
-    # master-only task per entity domain so every extracted child has a stable
-    # parent while keeping the Paper Map's semantic task discovery unchanged.
+    # A master row belongs to one extraction task per eligible entity. Child
+    # tables keep their planned owners even when two tasks overlap on a master.
     master_specs = (
-        ("samples", "material.Sample_Master", "material_growth", "sample"),
-        ("devices", "device.Device_Master", "device_fabrication", "device"),
+        ("samples", "material.Sample_Master", "material_growth"),
+        ("devices", "device.Device_Master", "device_fabrication"),
     )
-    used_ids = {
-        str(task.get("task_id"))
-        for task in execution["tasks"]
-        if task.get("task_id")
-    }
-    numeric_ids = [
-        int(match.group(1))
-        for value in used_ids
-        if (match := re.fullmatch(r"T(\d+)", value))
-    ]
-    next_number = max(numeric_ids, default=0) + 1
+    professional = [task for task in new_tasks if task["task_type"] != "literature_scope"]
+    blocked = [task for task in professional if task["status"] == "blocked_by_ambiguity"]
+    active_ids = {eid for task in professional if task["status"] != "blocked_by_ambiguity" for eid in task["entity_ids"]}
+    blocked_only = {eid for task in blocked for eid in task["entity_ids"]} - active_ids
+    plan_ids = [task["task_id"] for task in paper_map["tasks"]]
+    next_number = 1 + max((int(t[1:]) for t in plan_ids if re.fullmatch(r"T\d+", t)), default=0)
     master_repairs: list[dict[str, Any]] = []
-    for entity_key, master_table, task_type, label in master_specs:
-        entity_items = list(paper_map["entities"].get(entity_key, []))
-        if not entity_items:
-            continue
-        entity_ids = [str(item["temp_id"]) for item in entity_items]
-        evidence_ids: list[str] = []
-        for item in entity_items:
-            for evidence_id in item.get("evidence_ids", []):
-                if evidence_id not in evidence_ids:
-                    evidence_ids.append(evidence_id)
-        existing = [
-            task for task in execution["tasks"]
-            if task.get("task_type") != "literature_scope"
-            and master_table in task.get("target_tables", [])
-        ]
-        covered = {
-            entity_id for task in existing for entity_id in task.get("entity_ids", [])
+    for entity_key, master_table, task_type in master_specs:
+        eligible = {
+            entity["temp_id"]: entity for entity in paper_map["entities"].get(entity_key, [])
+            if entity.get("inclusion_status", "unresolved") in {"include", "unresolved"}
         }
-        missing_entity_ids = [entity_id for entity_id in entity_ids if entity_id not in covered]
-        if missing_entity_ids:
+        reserved = {eid for task in blocked if master_table in task["target_tables"] for eid in task["entity_ids"]}
+        assigned: set[str] = set()
+        for task in professional:
+            if master_table not in task["target_tables"] or task["status"] == "blocked_by_ambiguity":
+                continue
+            planned = task["entity_ids"]
+            owners = [eid for eid in planned if eid in eligible and eid not in reserved and eid not in assigned]
+            if owners == planned and owners:
+                assigned.update(owners)
+                continue
+            master_task_id = task["task_id"] if owners else None
+            if owners and task["target_tables"] == [master_table]:
+                task["entity_ids"] = owners
+                assigned.update(owners)
+            else:
+                # Keep every child owner. Split the remaining explicit master
+                # assignment without losing the evidence the planner supplied.
+                task["target_tables"] = [name for name in task["target_tables"] if name != master_table]
+                if owners:
+                    master_task_id = f"T{next_number:02d}"
+                    new_tasks.append({
+                        **task, "task_id": master_task_id, "entity_ids": owners,
+                        "planning_task_id": task.get("planning_task_id", task["task_id"]),
+                        "target_tables": [master_table],
+                    })
+                    next_number += 1
+                    assigned.update(owners)
+            master_repairs.append({
+                "action": "restricted master assignment to eligible, unclaimed entities",
+                "task_id": task["task_id"], "table": master_table,
+                "previous_entities": planned, "assigned_entities": owners, "master_task_id": master_task_id,
+            })
+
+        missing = [eid for eid in eligible if eid not in assigned and eid not in reserved and eid not in blocked_only]
+        for offset in range(0, len(missing), 3):
+            owners = missing[offset:offset + 3]
+            evidence_ids = list(dict.fromkeys(
+                evidence_id for eid in owners
+                for key in ("evidence_ids", "source_state_evidence_ids")
+                for evidence_id in eligible[eid].get(key, [])
+            ))
             task_id = f"T{next_number:02d}"
-            while task_id in used_ids:
-                next_number += 1
-                task_id = f"T{next_number:02d}"
-            used_ids.add(task_id)
             next_number += 1
-            execution["tasks"].append({
-                "task_id": task_id,
-                "task_type": task_type,
-                "entity_ids": missing_entity_ids,
-                "target_tables": [master_table],
-                "evidence_ids": evidence_ids,
-                "rationale": f"deterministic {label} master-anchor task; one canonical parent per paper-local entity",
+            new_tasks.append({
+                "task_id": task_id, "task_type": task_type, "entity_ids": owners,
+                "target_tables": [master_table], "evidence_ids": evidence_ids,
+                "rationale": "建立本批对象的主表记录，并核对对象归属的原文依据。",
                 "status": "recommended",
             })
             master_repairs.append({
-                "action": "created deterministic master-anchor task for uncovered entities",
-                "task_id": task_id,
-                "table": master_table,
-                "entity_ids": missing_entity_ids,
+                "action": "created master task for eligible entities without a master assignment",
+                "task_id": task_id, "table": master_table, "entity_ids": owners,
             })
-        # If a malformed Paper Map placed the same master table in multiple
-        # tasks for the same domain, keep the first owner and remove duplicate
-        # copies. This prevents two model calls from producing competing
-        # parent rows while preserving the original task's child tables.
-        seen_entities: set[str] = set()
-        for task in execution["tasks"]:
-            if task.get("task_type") == "literature_scope" or master_table not in task.get("target_tables", []):
-                continue
-            overlap = seen_entities & set(task.get("entity_ids", []))
-            if overlap:
-                task["target_tables"] = [
-                    table for table in task["target_tables"] if table != master_table
-                ]
-                master_repairs.append({
-                    "action": "removed duplicate master table from overlapping task",
-                    "from_task": task.get("task_id"),
-                    "table": master_table,
-                    "overlapping_entities": sorted(overlap),
-                })
-            seen_entities.update(task.get("entity_ids", []))
-        execution["tasks"] = [
-            task for task in execution["tasks"]
-            if task.get("task_type") == "literature_scope" or task.get("target_tables")
-        ]
+    execution["tasks"] = [
+        task for task in new_tasks if task["task_type"] == "literature_scope" or task["target_tables"]
+    ]
     execution["execution_repairs"] = master_repairs
     execution["plan_role"] = "canonical_execution_plan"
     execution["plan_source"] = "paper_map.json"
@@ -526,7 +513,7 @@ def build_execution_map(run_dir: Path, paper_map: dict[str, Any]) -> dict[str, A
 
 
 def _verify_execution_plan(run_dir: Path) -> dict[str, Any]:
-    """Verify that task execution uses the exact frozen post-Paper-Map plan."""
+    """Verify that task execution uses the execution plan frozen after document-level planning."""
     execution_path = run_dir / "execution_map.json"
     canonical_path = run_dir / "canonical_execution_plan.json"
     if not execution_path.is_file() or not canonical_path.is_file():
@@ -552,9 +539,9 @@ def normalize_model_result(
     """Apply lossless structural repairs while preserving the original model JSON."""
     normalized = json.loads(json.dumps(data, ensure_ascii=False))
     repairs: list[dict[str, str]] = []
-    # This normalizer is shared by the workflow's T00 Paper Map save path and
+    # This normalizer is shared by the workflow's T00 planning result save path and
     # professional task-result save path.  Only task results have `records`;
-    # Paper Map has its own unresolved-kind vocabulary and must pass through
+    # The planning result has its own unresolved-kind vocabulary and must pass through
     # unchanged.
     if "records" in normalized:
         if not isinstance(normalized.get("records"), list):
@@ -580,48 +567,6 @@ def normalize_model_result(
                     "path": f"/unresolved/{unresolved_index}/kind",
                     "action": f"mapped non-contract unresolved kind {kind!r} to {mapped!r}",
                 })
-    elif "tasks" in normalized:
-        # Paper Map discovers relevance; the contract owns table-to-family
-        # routing. Correct uniquely routable tables locally so a semantic hit
-        # such as Composition_Profile cannot invalidate the entire map merely
-        # because the model placed it under material_growth.
-        task_numbers = [int(m.group(1)) for task in normalized["tasks"] if (m := re.fullmatch(r"T(\d+)", str(task.get("task_id", ""))))]
-        next_number = max(task_numbers, default=0) + 1
-        additions: list[dict[str, Any]] = []
-        for task_index, task in enumerate(normalized["tasks"]):
-            declared = task.get("task_type")
-            if declared in TASK_TABLES and declared != "literature_scope":
-                original_tables = list(task.get("target_tables") or [])
-                task["target_tables"] = sorted(TASK_TABLES[declared])
-                if task["target_tables"] != original_tables:
-                    repairs.append({"path": f"/tasks/{task_index}/target_tables", "action": f"replaced model table choices with fixed {declared} table set"})
-            kept = []
-            misplaced: dict[str, list[str]] = {}
-            for table in task.get("target_tables") or []:
-                if table in TASK_TABLES.get(declared, set()):
-                    kept.append(table)
-                    continue
-                owners = [family for family, tables in TASK_TABLES.items() if family != "literature_scope" and table in tables]
-                if len(owners) == 1:
-                    misplaced.setdefault(owners[0], []).append(table)
-                elif not owners:
-                    repairs.append({"path": f"/tasks/{task_index}/target_tables", "action": f"removed unknown non-contract table {table}"})
-                else:
-                    kept.append(table)
-            task["target_tables"] = kept
-            for family, tables in misplaced.items():
-                destination = next((candidate for candidate in normalized["tasks"] + additions if candidate.get("task_type") == family and set(candidate.get("entity_ids", [])) == set(task.get("entity_ids", []))), None)
-                if destination is None:
-                    destination = dict(task)
-                    destination["task_id"] = f"T{next_number:02d}"; next_number += 1
-                    destination["task_type"] = family
-                    destination["target_tables"] = []
-                    destination["rationale"] = f"deterministic contract routing from {declared}: " + str(task.get("rationale") or "")
-                    additions.append(destination)
-                destination["target_tables"] = sorted(set(destination.get("target_tables", [])) | set(tables))
-                repairs.append({"path": f"/tasks/{task_index}/target_tables", "action": f"routed {tables} from {declared} to {family}"})
-        normalized["tasks"].extend(additions)
-        normalized["tasks"] = [task for task in normalized["tasks"] if task.get("target_tables") or task.get("task_type") == "literature_scope"]
     # A model can identify a valid contracted field but attach it to the wrong
     # coupled table (for example QE_internal_pct under Performance_Spectral
     # instead of Performance_Detectivity). If exactly one requested contract
@@ -1025,9 +970,7 @@ def _save_attempt(
     stem = directory / f"model_attempt_{attempt:02d}"
     (stem.with_suffix(".raw.txt")).write_text(response.raw_text, encoding="utf-8")
     if response.parsed_json is not None and "tasks" in response.parsed_json:
-        map_normalized, map_repairs = normalize_paper_map_result(response.parsed_json)
-        normalized, repairs = normalize_model_result(map_normalized, table_contracts, evidence_blocks)
-        repairs = [*map_repairs, *repairs]
+        normalized, repairs = normalize_paper_map_result(response.parsed_json)
     else:
         normalized, repairs = normalize_model_result(response.parsed_json, table_contracts, evidence_blocks) if response.parsed_json is not None else (None, [])
     if normalized is not None and allowed_owner_ids is not None and "records" in normalized:
@@ -1277,7 +1220,7 @@ def run_paper_workflow(
     session_id = uuid.uuid4().hex
 
     def prepare_corpus():
-        # A resumed run may be recovering from a prior failed Paper Map attempt
+        # A resumed run may be recovering from a prior failed planning attempt
         # before paper_map.json existed.  Clear that stale run-level error now;
         # task-level failures remain recorded in task_failures below.
         if state.state.get("error") is not None and not (resume and (run_dir / "paper_map.json").is_file()):
@@ -1327,22 +1270,22 @@ def run_paper_workflow(
 
     def plan_paper():
         if not (resume and (run_dir / "paper_map.json").is_file()):
-            state.transition("PAPER_MAP_PENDING")
+            state.transition("EXTRACTION_PLAN_PREPARING")
             _, map_prompt = prepare_paper_map(run_dir, include_skill_core=use_skill_core)
-            map_schema = _load(resource_root() / "contracts" / "runtime" / "paper_map.schema.json")
-            state.transition("PAPER_MAP_VALIDATING")
+            map_schema = _load(resource_root() / "contracts" / "runtime" / "extraction_plan.schema.json")
+            state.transition("EXTRACTION_PLAN_RUNNING")
             try:
                 _generate_with_validation(
                     paper_map_provider or provider, map_prompt, map_schema, "T00", run_dir / "model" / "T00",
                     lambda path: validate_and_publish_paper_map(path, run_dir), max_attempts,
                 )
             except Exception as exc:
-                # Paper Map is routing metadata.  A malformed model response
+                # The extraction plan provides routing metadata.  A malformed model response
                 # must not discard all downstream extraction work.  Build a
                 # conservative, contract-valid local route and preserve the
                 # original model failure for audit.
                 fallback = build_deterministic_paper_map(run_dir)
-                fallback_reason = f"model Paper Map failed: {type(exc).__name__}: {exc}"
+                fallback_reason = f"篇内抽取规划模型调用或校验失败： {type(exc).__name__}: {exc}"
                 fallback_path = run_dir / "model" / "T00" / "deterministic_fallback.json"
                 fallback_path.parent.mkdir(parents=True, exist_ok=True)
                 fallback_path.write_text(json.dumps(fallback, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -1467,7 +1410,12 @@ def run_paper_workflow(
         exported_tables = export_run_tables(run_dir, render_html=False)
         state.state["table_export"] = str(exported_tables)
         state.persist()
-        any_review = any_review or coverage["uncovered_count"] > 0
+        any_review = (
+            any_review
+            or coverage["uncovered_count"] > 0
+            or reconciliation["summary"]["unresolved_count"] > 0
+            or any(task["status"] == "blocked_by_ambiguity" for task in paper_map["tasks"])
+        )
         staged = False
         if stage_callback is not None and list((run_dir / "tasks").glob("*/result.json")):
             state.transition("STAGING")

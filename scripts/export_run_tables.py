@@ -236,7 +236,7 @@ def export_run_tables(
                 row["Sample_ID"] = linked_sample_global
         for name, value in record.get("fields", {}).items():
             # System IDs are never model-owned fields.  They are assigned
-            # from the Paper Map and this resolver so an accidental legacy
+            # from the extraction plan and this resolver so an accidental legacy
             # ID in a model response cannot overwrite a safe link.
             if name in {"Record_ID", "LIT_ID", "Sample_ID", "Device_ID"}:
                 continue
@@ -358,7 +358,7 @@ def export_run_tables(
                 "source_scope": scope,
                 "paper_map_source_state": source_state,
                 "source_state": source_state,
-                "source_state_reason": "Paper Map scope propagated to deterministic literature metadata row",
+                "source_state_reason": "文献元数据记录沿用篇内抽取规划确定的研究范围",
                 "publish_as_experimental": False,
                 "publication_blocked": True,
             }]

@@ -1,16 +1,16 @@
 {
-  "freeze_version": "research-extraction-1.0",
+  "freeze_version": "research-extraction-1.1",
   "status": "active",
   "purpose": "Bind paper-level planning, field-scoped sparse claims, multi-image attribution and the shared scientific evidence policy to the runtime schemas.",
-  "assembler_version": "1.0-record-evidence",
+  "assembler_version": "1.1-attribution-evidence",
   "business_contract": {
     "path": "contracts/CONTRACT_LOCK.json",
-    "lock_version": "2026-11-30-open-vocab-bilingual-growth",
-    "aggregate_sha256": "e967691fcdc67ff57e071124342849bd52da6d2ba0ffa66b97ed80144fe3074b"
+    "lock_version": "2026-11-30-planning-terminology",
+    "aggregate_sha256": "37d736920b97d213d87bf5ddae7ffeae7b52991f44fb21600bacf7715340482c"
   },
   "prompt_components": {
-    "configs/prompts/prompt_contract.md": "3d6fa844ca3ebcf8d82d0ac31e947015e28a6e9672c869168ce4c91d06610986",
-    "configs/prompts/paper_map.md": "1cc5d597f6bff9769c1a64e8481b9819fb1de78ad3f0ae5b8d676a1bce7039d7",
+    "configs/prompts/prompt_contract.md": "e86775f5e6d3ae3c6b238b23342b94d93fc08aaf0d0014a7bbf42534e953ba76",
+    "configs/prompts/extraction_plan.md": "bf8a5d4dc0abecbc896f2f440c1e917e503cecd680a8941cab27a7d8b5f118b0",
     "configs/prompts/material_growth.md": "a80beaf09ff9b078b78541b97c836cb843032a3366eeff242299f5713d4937de",
     "configs/prompts/material_characterization.md": "788ea5a9502785b586b323547b2da7d8e955480ead990fc81aeb724bda55e72a",
     "configs/prompts/device_fabrication.md": "1626161187c8771770b01e12449526bd6c31502e44cc7457e5baaf29acc06851",
@@ -21,7 +21,7 @@
     "skills/hgcdte-literature-extraction/SKILL.md": "a6dc6e9c8b0601e0c79527374dff9b73012351bbcca4a30a21abe10bf03c40e9"
   },
   "runtime_schemas": {
-    "contracts/runtime/paper_map.schema.json": "9ad3cc82c7cbbc9fc6180d8a24e59bc72dafdc8faf63fa8ead598095d5b957aa",
+    "contracts/runtime/extraction_plan.schema.json": "0b2914eec854927c376ac0663539b0f02f35a8d943e8b0817567c549e13ac834",
     "contracts/runtime/sparse_claim_result.schema.json": "d55822e5a0961a888370dabc4e471bf64956296341badc18d16b7bb6485a4c0a",
     "contracts/runtime/task_request.schema.json": "2cd53d8642301c03d8ac4b2c70be9664fd2bfe1d445eb620f89789656e4f8483",
     "contracts/runtime/task_result.schema.json": "c506015d4ad0f05b84c14ed57df69adf400ccb12727c52c94bd52ddb407b2c67",

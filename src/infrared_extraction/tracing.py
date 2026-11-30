@@ -282,7 +282,7 @@ def _agent_usage(calls, messages, state, activities):
         task_type = next((m["payload"].get("task_type") for m in assignments.values()), None)
         def complete_sum(key):
             return sum(c[key] for c in entries) if entries and all(c[key] is not None for c in entries) else None
-        agents.append({"agent": agent, "task_name": task_type or ("论文规划" if agent == "T00" else agent),
+        agents.append({"agent": agent, "task_name": task_type or ("篇内抽取规划" if agent == "T00" else agent),
                        "status": state.get("tasks", {}).get(agent, {}).get("status") or (entries[-1]["status"] if entries else "PENDING"),
                        "started_at": min(starts, default=None), "ended_at": max(ends, default=None),
                        "elapsed_ms": measured if scope == "model_attempts" else active_ms, "model_duration_ms": measured,
