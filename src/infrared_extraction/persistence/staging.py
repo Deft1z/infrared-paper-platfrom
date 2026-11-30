@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .numeric_evidence import numeric_evidence
+
 
 PAPER_MAP_SOURCE_STATES = {
     "original_experiment": "original_experiment",
@@ -128,6 +130,7 @@ def build_candidate_snapshot(run_dir: Path) -> dict[str, Any]:
         fields = []
         for name, value in item["fields"].items():
             fields.append({
+                **numeric_evidence(value),
                 "field_name": name,
                 "qualified_field_name": f"{target}.{name}",
                 "field_status": value["status"],
@@ -288,6 +291,17 @@ def import_candidate_run(connection: Any, run_dir: Path) -> dict[str, int | str]
                 )
                 field_id = int(cursor.lastrowid)
                 field_count += 1
+                if field.get("scalar_method"):
+                    statistic = field.get("reported_statistic")
+                    cursor.execute(
+                        """INSERT INTO infrared_staging.candidate_numeric_evidence
+                           (Candidate_Field_ID, Scalar_Method, Value_Qualifier, Lower_Value,
+                            Upper_Value, Uncertainty_Minus, Uncertainty_Plus, Representative_Value, Reported_Statistic_JSON)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                        (field_id, field["scalar_method"], field["value_qualifier"], field.get("lower_value"),
+                         field.get("upper_value"), field.get("uncertainty_minus"), field.get("uncertainty_plus"),
+                         field.get("representative_value"), json.dumps(statistic, ensure_ascii=False) if statistic else None),
+                    )
                 for evidence_id in field["evidence_ids"]:
                     cursor.execute(
                         "INSERT INTO infrared_staging.candidate_evidence (Candidate_Record_ID, Candidate_Field_ID, Evidence_ID, Evidence_Role) VALUES (%s,%s,%s,'primary')",

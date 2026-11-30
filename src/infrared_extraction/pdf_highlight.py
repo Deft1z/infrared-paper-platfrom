@@ -46,6 +46,7 @@ class _PageWords:
     def __init__(self, page):
         self.words = []
         self.ends = []
+        self.value_ends = set()
         parts = []
         length = 0
         for word in page.get_text("words"):
@@ -55,6 +56,12 @@ class _PageWords:
                 length += len(token)
                 self.words.append(word)
                 self.ends.append(length)
+                # PDF words may attach the sentence punctuation to the last
+                # unit or number. Keep partial numbers and units ineligible.
+                self.value_ends.add(length)
+                tail = len(token) - len(token.rstrip(".,;:!?。；：！？"))
+                if tail:
+                    self.value_ends.add(length - tail)
         self.text = "".join(parts)
         self.word_boundaries = {0, *self.ends}
 
@@ -79,7 +86,7 @@ class _PageWords:
         start = self.text.find(needle)
         while start >= 0:
             end = start + len(needle)
-            if start in self.word_boundaries and end in self.word_boundaries:
+            if start in self.word_boundaries and end in self.value_ends:
                 rects = self.rectangles(start, len(needle))
                 if all(any(box.contains(rect) for box in block_rects) for rect in rects):
                     if found:

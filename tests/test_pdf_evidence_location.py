@@ -28,11 +28,11 @@ def test_repeated_text_and_parser_offsets_do_not_create_false_pdf_highlights(tmp
         {"evidence_id": "unique", "text": unique, "parser_page_index": 0},
         {"evidence_id": "repeated", "text": repeated, "parser_page_index": 1},
         {"evidence_id": "supplement", "text": unique, "source_document": "supplement.pdf"},
-    ], {"unique": ["sample B", "bias", "millivolt", "experimental"]})
+    ], {"unique": ["sample B", "bias", "millivolts", "millivolt", "experimental"]})
     assert set(result["anchors"]) == {"unique"}
     anchor = result["anchors"]["unique"]
     assert anchor["page"] == 2 and anchor["precision"] == "text"
-    assert set(anchor["value_rects"]) == {"sample B", "bias"}
+    assert set(anchor["value_rects"]) == {"sample B", "bias", "millivolts"}
     assert (tmp_path / unquote(anchor["preview_url"])).is_file()
     with pymupdf.open(tmp_path / unquote(result["pdf_url"])) as copy:
         assert not list(copy[0].annots())

@@ -85,5 +85,8 @@ notes:
   - Field patterns are fully qualified at runtime as <domain>.<table>.<field>.
   - Numeric field suffixes with an unambiguous physical dimension use the same
     explicit formulas in the local normalizer (V, A, Hz, eV, W, Torr and length/time suffixes).
-  - Values with mixed units, ranges, inequalities, or ambiguous dimensions are
-    preserved as raw candidates and routed to review.
+  - For a reported interval of one observable and one object, convert both
+    finite bounds to the field unit and retain both bounds and the original
+    wording. Use their arithmetic midpoint unless the authors report a
+    representative point. Scans, axis spans and independent readings keep
+    their own meaning. An unresolved dimension or conversion requires review.

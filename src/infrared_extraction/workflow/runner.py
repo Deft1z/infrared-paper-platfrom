@@ -28,6 +28,7 @@ from infrared_extraction.extraction.p0_guardrails import (
     unit_key as _p0_unit_key,
 )
 from infrared_extraction.extraction.unit_normalizer import normalize_field_unit
+from infrared_extraction.extraction.numeric_observation import apply_numeric_observation
 from infrared_extraction.ingest import ingest_paper
 from infrared_extraction.llm import GenerationRequest, GenerationResponse, LLMProvider
 from infrared_extraction.planning import (
@@ -539,6 +540,7 @@ def normalize_model_result(
     """Apply lossless structural repairs while preserving the original model JSON."""
     normalized = json.loads(json.dumps(data, ensure_ascii=False))
     repairs: list[dict[str, str]] = []
+    blocks_by_id = {block["evidence_id"]: block for block in evidence_blocks or []}
     # This normalizer is shared by the workflow's T00 planning result save path and
     # professional task-result save path.  Only task results have `records`;
     # The planning result has its own unresolved-kind vocabulary and must pass through
@@ -674,7 +676,7 @@ def normalize_model_result(
                 }
                 if compact.get("et") is not None:
                     value["evidence_type"] = compact["et"]
-                for metadata_key in ("source_state", "source_state_reason", "source_row_id"):
+                for metadata_key in ("source_state", "source_state_reason", "source_row_id", "range_role", "reported_statistic"):
                     if compact.get(metadata_key) is not None:
                         value[metadata_key] = compact[metadata_key]
                 if compact.get("nn") is not None:
@@ -785,6 +787,12 @@ def normalize_model_result(
                 value["normalized_value"] = None
                 value["evidence_ids"] = []
                 value["confidence"] = 0.0
+            table = record.get("target_table", "")
+            spec = (table_contracts or {}).get(table, {}).get("properties", {}).get(name)
+            cited = [blocks_by_id[eid] for eid in value.get("evidence_ids", []) if eid in blocks_by_id]
+            if apply_numeric_observation(table, name, spec, value, cited):
+                repairs.append({"path": path, "action": value["normalization_note"]})
+                continue
             if value.get("status") == "asserted":
                 # Some providers return v already in the target unit while
                 # leaving u as the source unit. Recompute from the raw scalar

@@ -8,6 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from infrared_extraction.paths import resource_root
+from infrared_extraction.persistence.numeric_evidence import numeric_evidence
 
 
 def _read(path: Path, default):
@@ -64,7 +65,13 @@ def _link_rows(tables, directory: Path):
                 if claim.get("status") != "not_reported":
                     ids.extend(claim.get("evidence_ids") or [])
                 if ids:
-                    fields[field] = {"ids": list(dict.fromkeys(ids)), "raw": claim.get("raw_value")}
+                    observations = (meta.get("numeric_fields") or {}).get(field, [])
+                    support = dict(observations[0]) if observations else numeric_evidence(claim)
+                    fields[field] = {
+                        **support, "ids": list(dict.fromkeys(ids)), "raw": support.get("raw", claim.get("raw_value")),
+                    }
+                    if len(observations) > 1:
+                        fields[field]["observations"] = observations
             record_ids = [*(record.get("applicability_evidence_ids") or []), *(meta.get("source_evidence_ids") or [])]
             if name.endswith(".Quality_Tag_Provenance"):
                 # The legacy exporter persisted the evidence identifier in Notes,

@@ -9,6 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 from infrared_extraction.paths import resource_root
+from infrared_extraction.persistence.numeric_evidence import PROVENANCE_COLUMNS
 
 
 _SCHEMAS = resource_root() / "contracts" / "schema"
@@ -46,7 +47,10 @@ _QE = {"QE_external_pct", "QE_internal_pct", "Quantum_Efficiency_pct"}
 
 
 def _unit_key(unit):
-    return unicodedata.normalize("NFKC", str(unit)).replace("μ", "u").replace("−", "-").strip()
+    key = unicodedata.normalize("NFKC", str(unit)).replace("μ", "u").replace("−", "-").strip()
+    key = re.sub(r"\^(?=[+-]?\d)", "", key)
+    return {"C": "°C", "degC": "°C", "摩尔分数": "1", "无量纲": "1",
+            "A/sqrtHz": "A/√Hz", "ohm cm2": "Ω·cm2"}.get(key, key)
 
 
 def _historical_unit(table, field):
@@ -57,10 +61,31 @@ def _historical_unit(table, field):
     return next((unit for suffix, unit in _SUFFIX_UNITS.items() if field.endswith(suffix)), None)
 
 
+def _supports_numeric_value(claim, value):
+    if not claim.get("ids") or not claim.get("normalized_unit"):
+        return False
+    method = claim.get("scalar_method")
+    low, high = claim.get("lower_value"), claim.get("upper_value")
+    if claim.get("value_qualifier") == "range":
+        if any(type(n) not in (float, int) or not math.isfinite(n) for n in (low, high)) or low > high:
+            return False
+        if method == "range_midpoint":
+            return math.isclose(value, low / 2 + high / 2, rel_tol=1e-12)
+        return method == "source_point" and bool(claim.get("reported_statistic")) and low <= value <= high
+    return method == "source_point" and all(
+        type(n) in (float, int) and math.isfinite(n) and n >= 0
+        for n in (claim.get("uncertainty_minus"), claim.get("uncertainty_plus"))
+    )
+
+
 def _checked_value(table, field, source_field, row, claim, old_spec, target_names, source_description):
     name = field["name"]
     value = row.get(source_field)
     if value is None or value == "":
+        if claim.get("scalar_method") == "no_point":
+            return None, "source_empty", "论文只报告了边界，可在字段证据中查看。"
+        if claim.get("representative_value") is not None:
+            return None, "source_empty", "整数列无法无损表示该中点，数值保存在字段证据的 Representative_Value。"
         return None, "source_empty", "历史候选在该列没有值。"
     if name not in {"Raw_Value", "Raw_Unit", "Source_Excerpt"} and isinstance(value, str) and value.strip().casefold() in _MISSING:
         return None, "review_required", "历史占位符的缺失或其他含义须复核。"
@@ -91,17 +116,24 @@ def _checked_value(table, field, source_field, row, claim, old_spec, target_name
         if name in {"Composition_x", "Absorber_Composition_x", "Melt_Composition_x"} and not 0 <= value <= 1:
             return None, "incompatible", "摩尔分数应在 0 至 1 之间，历史列的数值口径待核。"
         raw = claim.get("raw")
-        if isinstance(raw, str) and _RANGE.search(raw):
+        documented = _supports_numeric_value(claim, value)
+        if (claim.get("scalar_method") or isinstance(raw, str) and _RANGE.search(raw)) and not documented:
             return None, "review_required", "原词含范围、界限或误差；须核实代表值及对应证据。"
         unit = field.get("unit")
         historical_unit = _historical_unit(table, name)
+        if documented and historical_unit is None:
+            historical_unit = claim["normalized_unit"]
+        if documented and claim["normalized_unit"] == "1" and unit in {"个", "次", "序号", "行", "列", "像元"}:
+            if historical_unit == unit:
+                historical_unit = "1"
+            unit = "1"
         if _unit_key(unit) != _unit_key(historical_unit):
             return None, "incompatible", "新旧单位不同或旧单位无法核实。"
         if claim.get("normalized_unit") and unit and _unit_key(claim["normalized_unit"]) != _unit_key(unit):
             return None, "incompatible", "历史候选标注的归一单位与新版字段不一致。"
         if source_description and old_spec.get("description") != source_description:
             return None, "review_required", "该历史数值列的定义与核对依据不同，单位和口径需复查。"
-        if name in _QE:
+        if name in _QE and not documented:
             percentages = re.findall(r"(?<![\w.])([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*[%％]", str(raw or ""))
             if len(percentages) != 1 or not math.isclose(float(percentages[0]), value, rel_tol=1e-10):
                 return None, "review_required", "旧量子效率必须与原词中唯一明确的百分数一致。"
@@ -111,6 +143,8 @@ def _checked_value(table, field, source_field, row, claim, old_spec, target_name
             return None, "review_required", "需区分材料量子产率与器件量子效率并核对原文定义。"
         if table == "material.Characterization_Others" and name == "Value" and not row.get("Unit"):
             return None, "review_required", "此长表数值的单位缺少来源。"
+        if documented:
+            return value, "projected", "已按该字段的数值证据核对代表值和单位。"
     elif name == "D_star_BLIP" and re.search(r"\b(?:near|close to|approach\w*)\b|接近|趋于", str(claim.get("raw") or ""), re.I):
         return None, "review_required", "接近背景限的表述不能直接确立是否已达到背景限。"
     elif (kind == "boolean" and not isinstance(value, bool)) or (kind == "string" and not isinstance(value, str)):
@@ -150,10 +184,23 @@ def project_review_tables(tables: dict, links: dict, dictionary_path: Path) -> d
             original = row_links[i] if i < len(row_links) else {}
             meta = row_metadata[i] if i < len(row_metadata) else {}
             values, cells = {}, {}
+            quantity = meta.get("numeric_evidence", {}) if name == "Quality_Tag_Provenance" else {}
             for field in definition["fields"]:
                 dest = field["name"]
+                runtime_key = PROVENANCE_COLUMNS.get(dest)
+                if runtime_key in quantity:
+                    values[dest] = quantity[runtime_key]
+                    cells[dest] = {
+                        **quantity, "ids": list(meta.get("source_evidence_ids") or []), "raw": row.get("Raw_Value"),
+                        "source_field": None, "source_value": quantity[runtime_key], "status": "projected",
+                        "reason": "该字段的数值来源记录随候选一并保存。",
+                    }
+                    counts["projected"] += 1
+                    continue
                 src = "Field_Name" if name == "Quality_Tag_Provenance" and dest == "Target_Table" else dest
                 claim = original.get("fields", {}).get(src, {})
+                if quantity and dest in {"Raw_Value", "Raw_Unit"}:
+                    claim = {**quantity, "ids": list(meta.get("source_evidence_ids") or []), "raw": row.get("Raw_Value")}
                 if src not in historical or src not in source.get("columns", []):
                     value, status, reason = None, "no_source_field", "历史契约未提供可核对的对应列。"
                     if dest in {"Record_ID", "Evidence_ID", "Target_Record_ID"}:
@@ -163,7 +210,7 @@ def project_review_tables(tables: dict, links: dict, dictionary_path: Path) -> d
                     value, status, reason = _checked_value(table, field, src, row, claim, historical[src], target_names,
                                                            source.get("column_descriptions", {}).get(src))
                 values[dest] = value
-                cells[dest] = {"ids": list(claim.get("ids") or []) if src else [], "raw": claim.get("raw") if src else None,
+                cells[dest] = {**(claim if src else {}), "ids": list(claim.get("ids") or []) if src else [], "raw": claim.get("raw") if src else None,
                                "source_field": src, "source_value": row.get(src), "status": status, "reason": reason}
                 counts[status] += 1
             view["rows"].append(values)

@@ -138,3 +138,18 @@ CREATE TABLE IF NOT EXISTS candidate_evidence (
   CONSTRAINT chk_staging_evidence_role CHECK
     (Evidence_Role IN ('applicability', 'primary', 'supporting', 'contradicting', 'context'))
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS candidate_numeric_evidence (
+  Candidate_Field_ID BIGINT UNSIGNED NOT NULL,
+  Scalar_Method VARCHAR(32) NOT NULL,
+  Value_Qualifier VARCHAR(32) NOT NULL,
+  Lower_Value DOUBLE,
+  Upper_Value DOUBLE,
+  Uncertainty_Minus DOUBLE,
+  Uncertainty_Plus DOUBLE,
+  Representative_Value DOUBLE,
+  Reported_Statistic_JSON JSON,
+  PRIMARY KEY (Candidate_Field_ID),
+  CONSTRAINT fk_numeric_evidence_field FOREIGN KEY (Candidate_Field_ID)
+    REFERENCES candidate_field (Candidate_Field_ID) ON DELETE CASCADE
+) ENGINE=InnoDB;

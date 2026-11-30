@@ -1,5 +1,5 @@
 {
-  "lock_version": "2026-11-30-planning-terminology",
+  "lock_version": "2026-11-30-observation-midpoint",
   "status": "frozen_for_implementation",
   "production_ready": false,
   "authority": "MySQL DDL, table JSON Schemas, controlled vocabularies, and deterministic rule configuration",
@@ -28,11 +28,11 @@
     },
     "rules": {
       "file_count": 7,
-      "sha256": "c87a86b0b9c89080d0517e890abcacbe6b5cfc4fa67f90cc4753f0bc5729d0f4"
+      "sha256": "8971710145f07fd2341cd788eb9d79d4b6e16addefacde1662630f0b79345222"
     }
   },
   "total_file_count": 135,
-  "aggregate_sha256": "37d736920b97d213d87bf5ddae7ffeae7b52991f44fb21600bacf7715340482c",
+  "aggregate_sha256": "840f4b285e0cdbf8b491755848dbebb1b4d9da6ace3c4ac12359e7afe1b43674",
   "extraction_boundary": {
     "approved_table_count": 35,
     "material_table_count": 16,

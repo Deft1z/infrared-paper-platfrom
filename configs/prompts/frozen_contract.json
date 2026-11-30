@@ -1,31 +1,32 @@
 {
-  "freeze_version": "research-extraction-1.1",
+  "freeze_version": "research-extraction-1.2",
   "status": "active",
-  "purpose": "Bind paper-level planning, field-scoped sparse claims, multi-image attribution and the shared scientific evidence policy to the runtime schemas.",
+  "purpose": "Bind extraction and numeric provenance to the planning, field evidence, unit and review dictionary contracts.",
   "assembler_version": "1.1-attribution-evidence",
   "business_contract": {
     "path": "contracts/CONTRACT_LOCK.json",
-    "lock_version": "2026-11-30-planning-terminology",
-    "aggregate_sha256": "37d736920b97d213d87bf5ddae7ffeae7b52991f44fb21600bacf7715340482c"
+    "lock_version": "2026-11-30-observation-midpoint",
+    "aggregate_sha256": "840f4b285e0cdbf8b491755848dbebb1b4d9da6ace3c4ac12359e7afe1b43674"
   },
   "prompt_components": {
-    "configs/prompts/prompt_contract.md": "e86775f5e6d3ae3c6b238b23342b94d93fc08aaf0d0014a7bbf42534e953ba76",
+    "configs/prompts/prompt_contract.md": "7207d0c9df3826f8237f4257c756b986a3d6e63c9b49b4e3dc216f0413172934",
     "configs/prompts/extraction_plan.md": "bf8a5d4dc0abecbc896f2f440c1e917e503cecd680a8941cab27a7d8b5f118b0",
     "configs/prompts/material_growth.md": "a80beaf09ff9b078b78541b97c836cb843032a3366eeff242299f5713d4937de",
     "configs/prompts/material_characterization.md": "788ea5a9502785b586b323547b2da7d8e955480ead990fc81aeb724bda55e72a",
     "configs/prompts/device_fabrication.md": "1626161187c8771770b01e12449526bd6c31502e44cc7457e5baaf29acc06851",
     "configs/prompts/device_performance.md": "2eb9a466f9f39d3a356ac733823562381fa2434070977a146dc8a264428adfbd",
-    "configs/prompts/table_prompt_registry.json": "cb59ea29f1cc9cd35db6d120b542cc6316bad41a3e53bd6e26118fef989f7584",
+    "configs/prompts/table_prompt_registry.json": "a1e538c84d88a017fd93c6da2f7d32c49ec1c067404af23c5a77cf5b025ce879",
     "contracts/rules/enum_policy.v2.json": "9d14cdc42851e24a02da346196e96faac2a56a8d2e2a1c170b8e248738d705ac",
     "configs/prompts/vision_analysis.md": "8e6cd2c9b94655ee949b4646c186d1d6334ee03e953397fc1bfcd4d69401602d",
     "skills/hgcdte-literature-extraction/SKILL.md": "a6dc6e9c8b0601e0c79527374dff9b73012351bbcca4a30a21abe10bf03c40e9"
   },
   "runtime_schemas": {
+    "contracts/review/35_table_dictionary.json": "da64efb97f759545d8b3874a86a02091ad173fa48a49c59e2e0b92d4e9716c31",
     "contracts/runtime/extraction_plan.schema.json": "0b2914eec854927c376ac0663539b0f02f35a8d943e8b0817567c549e13ac834",
-    "contracts/runtime/sparse_claim_result.schema.json": "d55822e5a0961a888370dabc4e471bf64956296341badc18d16b7bb6485a4c0a",
+    "contracts/runtime/sparse_claim_result.schema.json": "d61f062e70e7486b7d669c29a03e7d1cc8aae2945dc8e925b18e2552258cdc1e",
     "contracts/runtime/task_request.schema.json": "2cd53d8642301c03d8ac4b2c70be9664fd2bfe1d445eb620f89789656e4f8483",
     "contracts/runtime/task_result.schema.json": "c506015d4ad0f05b84c14ed57df69adf400ccb12727c52c94bd52ddb407b2c67",
-    "contracts/runtime/field_value.schema.json": "a4cc0a7b435f04dff7e67ae5b440d8a5ce6f2d33f2f059dce52ea1cc056f6177",
+    "contracts/runtime/field_value.schema.json": "9b5df89957d97c7a38a13b25ef9a61b99bb54918d945a32edecae0c895c6f9d7",
     "contracts/runtime/compact_task_result.schema.json": "ca8474654daf3db0c696051bb1e490e2543b2b12475cc23ae34b2facbd7f78d5",
     "contracts/runtime/vision_analysis.schema.json": "63b299e01f5ac05b0984aaa5e8548d3cc047bfe47aa28f74f46955743ba90401"
   },

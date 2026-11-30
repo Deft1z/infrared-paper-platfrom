@@ -11,6 +11,18 @@
     "source_state": {"enum": ["original_experiment", "review_background", "cited_literature", "simulation", "design_target", "uncertain"]},
     "source_state_reason": {"type": ["string", "null"]},
     "source_row_id": {"type": ["string", "null"]},
+    "range_role": {"enum": ["observation", "scan_span", "axis_span", "separate_observations", "ambiguous"]},
+    "reported_statistic": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "raw_value"],
+      "properties": {"kind": {"enum": ["mean", "median", "center"]}, "raw_value": {"type": "string"}, "raw_unit": {"type": ["string", "null"]}}
+    },
+    "lower_value": {"type": "number"},
+    "upper_value": {"type": "number"},
+    "uncertainty_minus": {"type": "number", "minimum": 0},
+    "uncertainty_plus": {"type": "number", "minimum": 0},
+    "value_qualifier": {"enum": ["range", "lt", "le", "gt", "ge", "exact"]},
+    "scalar_method": {"enum": ["range_midpoint", "source_point", "no_point"]},
+    "representative_value": {"type": "number"},
     "review_status": {"enum": ["unreviewed", "needs_review", "reviewed", "accepted", "rejected"]},
     "raw_value": {"type": ["string", "null"]},
     "raw_unit": {"type": ["string", "null"]},

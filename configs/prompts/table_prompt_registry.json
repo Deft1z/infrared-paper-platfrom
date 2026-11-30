@@ -1104,7 +1104,7 @@
         "Light_Condition"
       ],
       "field_semantics": {
-        "Bias_V": "Bias of an applied I-V/current point only. Do not put breakdown voltage, threshold voltage, sweep limit, or voltage range here; omit for an R0A-only report unless a bias is explicitly stated.",
+        "Bias_V": "Use the applied bias of the observation. Preserve an explicitly reported operating-bias interval for this observation as a range. Keep separate bias points on separate rows. Breakdown voltages, thresholds, sweep limits and axis spans do not establish the applied bias. Omit bias for an R0A-only report unless explicitly stated.",
         "R0A_ohm_cm2": "Zero-bias differential resistance-area product; it does not require an invented Bias_V=0."
       },
       "sparse_applicability": {

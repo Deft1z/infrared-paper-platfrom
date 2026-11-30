@@ -44,6 +44,7 @@ def test_live_adapter_delivers_project_prompts_and_matches_trace(tmp_path):
     fields = json.loads(re.search(r"<field_contracts>(.*?)</field_contracts>", messages["T01"], re.S)[1])
     assert [t["table"] for t in fields] == ["material.Sample_Master"]
     assert "跨节" in messages["T00"] and "record_key" in messages["T01"]
+    assert "range_role=observation" in messages["T01"] and "range_midpoint" in messages["T01"]
     trace = json.loads((run / "run_report.json").read_text(encoding="utf-8"))
     for call in trace["calls"]:
         text = (run / call["prompt_path"]).read_text(encoding="utf-8")

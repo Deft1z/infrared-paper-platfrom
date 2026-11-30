@@ -54,12 +54,61 @@ def test_numeric_ranges_units_and_conflicting_ids_stay_reviewable(tmp_path):
     assert links[1]["fields"]["Test_Temperature_K"]["status"] == "incompatible"
 
 
+def test_projection_checks_midpoint_and_author_statistic_before_showing_range(tmp_path):
+    specs = [("Bias_V", "number", "V")]
+    base = {"ids": ["EV-1"], "raw": "10–20 mV", "normalized_unit": "V", "lower_value": .010,
+            "upper_value": .020, "value_qualifier": "range", "scalar_method": "range_midpoint"}
+    source = [base, base, {**base, "ids": []}, {**base, "scalar_method": "source_point",
+              "reported_statistic": {"kind": "mean", "raw_value": "13", "raw_unit": "mV"}}]
+    rows = [{"Bias_V": value} for value in (.015, .014, .015, .013)]
+    linked = [{"fields": {"Bias_V": c}, "context": []} for c in source]
+    view, links, _ = project(tmp_path, "device.Performance_IV", specs, rows, linked)
+    assert [r["Bias_V"] for r in view["rows"]] == [.015, None, None, .013]
+    assert links[0]["fields"]["Bias_V"]["upper_value"] == .020
+    assert links[-1]["fields"]["Bias_V"]["reported_statistic"]["kind"] == "mean"
+
+
 def test_quantum_efficiency_requires_agreement_with_reported_percentage(tmp_path):
     specs = [("QE_external_pct", "number", "%")]
     inputs = [{"QE_external_pct": 0.8}, {"QE_external_pct": 80}]
     links = [{"fields": {"QE_external_pct": {"ids": ["EV-1"], "raw": "80%"}}, "context": []}] * 2
     view, _, _ = project(tmp_path, "device.Performance_Detectivity", specs, inputs, links)
     assert [row["QE_external_pct"] for row in view["rows"]] == [None, 80]
+
+
+def test_concentration_midpoint_recognizes_equivalent_inverse_unit_notations(tmp_path):
+    claim = {"ids": ["EV-1"], "raw": "2e13–4e13 cm^-3", "normalized_unit": "cm^-3",
+             "lower_value": 2e13, "upper_value": 4e13, "value_qualifier": "range", "scalar_method": "range_midpoint"}
+    field = "Concentration_cm3"
+    view, _, _ = project(tmp_path, "device.Doping_Profile", [(field, "number", "cm⁻³")],
+                         [{field: 3e13}], [{"fields": {field: claim}, "context": []}])
+    assert view["rows"][0][field] == 3e13
+
+
+def test_provenance_columns_keep_bounds_and_fractional_integer_representative(tmp_path):
+    name = "device.Quality_Tag_Provenance"
+    fields = [
+        {"name": key, "type": kind, "unit": None, "definition": key}
+        for key, kind in (("Raw_Value", "string"), ("Lower_Value", "number"), ("Upper_Value", "number"),
+                          ("Normalized_Unit", "string"), ("Scalar_Method", "string"),
+                          ("Representative_Value", "number"), ("Uncertainty_Minus", "number"))
+    ]
+    dictionary = tmp_path / "dictionary.json"
+    dictionary.write_text(json.dumps({"tables": [{"name": name, "fields": fields, "title": "出处", "grain": "字段"}]}),
+                          encoding="utf-8")
+    bounds = {"scalar_method": "range_midpoint", "value_qualifier": "range", "lower_value": 1,
+              "upper_value": 2, "normalized_unit": "1", "representative_value": 1.5}
+    single = {"scalar_method": "no_point", "value_qualifier": "lt", "upper_value": 20, "normalized_unit": "nm"}
+    source = {name: {"columns": ["Raw_Value"], "rows": [{"Raw_Value": "1–2"}, {"Raw_Value": "<20 nm"}],
+                     "row_metadata": [{"numeric_evidence": n, "source_evidence_ids": [f"EV-{i}"]}
+                                      for i, n in enumerate((bounds, single))]}}
+    projected = project_review_tables(source, {}, dictionary)
+    first, second = projected["tables"][name]["rows"]
+    links = projected["links"][name]
+    assert first["Representative_Value"] == 1.5
+    assert second["Upper_Value"] == 20 and second["Lower_Value"] is None and second["Representative_Value"] is None
+    assert links[0]["fields"]["Representative_Value"]["ids"] == ["EV-0"]
+    assert links[1]["fields"]["Raw_Value"]["ids"] == ["EV-1"]
 
 
 def test_dictionary_preserves_empty_table_structure(tmp_path):

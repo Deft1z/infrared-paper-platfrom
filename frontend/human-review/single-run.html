@@ -130,6 +130,26 @@ function selectField(name) {
   $("selectedField").textContent=name?name+"　"+(isEmpty(row[name])?"未填":readable(row[name]))+"　·　"+ids.length+(historical?" 处历史字段引用":" 处字段引用"):"此表暂无可选择的字段。";
   $("evidenceLinks").replaceChildren(...ids.map((id,i)=>evButton(id,f.raw??row[name],i)));
   const host=$("contextLinks");host.replaceChildren();
+  for(const observation of f.observations || [f]){
+    if(!observation.scalar_method)continue;
+    const parts=[];
+    if(!isEmpty(observation.raw))parts.push("原文 "+readable(observation.raw));
+    const units=observation.normalized_unit==="1"?"":" "+(observation.normalized_unit||"");
+    if(observation.lower_value!=null)parts.push("下界 "+observation.lower_value+units);
+    if(observation.upper_value!=null)parts.push("上界 "+observation.upper_value+units);
+    if(observation.uncertainty_minus!=null)parts.push("负向误差 "+observation.uncertainty_minus+units);
+    if(observation.uncertainty_plus!=null)parts.push("正向误差 "+observation.uncertainty_plus+units);
+    if(observation.scalar_method==="range_midpoint"){
+      parts.push("取值规则为两端的算术中点");
+      if(observation.representative_value!=null)parts.push("整数列无法保存的中点 "+observation.representative_value+units);
+    }else if(observation.reported_statistic){
+      const stat=observation.reported_statistic;
+      parts.push("原报"+({mean:"均值",median:"中位数",center:"中心值"}[stat.kind]||"代表值")+" "+stat.raw_value);
+    }else if(observation.scalar_method==="no_point"){
+      parts.push("仅记录边界");
+    }
+    if(parts.length)host.append(node("p",parts.join(" · "),"muted"));
+  }
   if(viewKey==="projected"&&name){
     if(f.reason)host.append(node("p",f.reason,"muted"));
     if(historical&&!isEmpty(f.source_value))host.append(node("p","历史候选值："+readable(f.source_value),"muted"));

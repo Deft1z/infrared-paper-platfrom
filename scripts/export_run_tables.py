@@ -19,6 +19,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from infrared_extraction.paths import resource_root
+from infrared_extraction.persistence.numeric_evidence import numeric_evidence
 from infrared_extraction.identity import (
     build_entity_id_map,
     linked_sample_id,
@@ -109,6 +110,9 @@ def _deduplicate_tables(tables: dict[str, dict[str, Any]], business_keys: dict[s
                 for field, refs in current.get("field_evidence_ids", {}).items():
                     linked = previous.setdefault("field_evidence_ids", {}).setdefault(field, [])
                     linked.extend(ref for ref in refs if ref not in linked)
+                for field, observations in current.get("numeric_fields", {}).items():
+                    stored = previous.setdefault("numeric_fields", {}).setdefault(field, [])
+                    stored.extend(observation for observation in observations if observation not in stored)
                 previous_state = previous.get("source_state")
                 current_state = current.get("source_state")
                 if previous_state and current_state and previous_state != current_state:
@@ -234,6 +238,7 @@ def export_run_tables(
             linked_sample_global, linked_sample_status = linked_sample_id(owner, id_map)
             if linked_sample_status == "linked":
                 row["Sample_ID"] = linked_sample_global
+        numeric_fields = {}
         for name, value in record.get("fields", {}).items():
             # System IDs are never model-owned fields.  They are assigned
             # from the extraction plan and this resolver so an accidental legacy
@@ -243,8 +248,15 @@ def export_run_tables(
             if name in row:
                 parsed = field_value(value, schemas_by_table[qualified].get("properties", {}).get(name))
                 row[name] = parsed
+                quantity = numeric_evidence(value or {})
+                if quantity:
+                    numeric_fields[name] = [{
+                        **quantity, "raw": value.get("raw_value"), "raw_unit": value.get("raw_unit"),
+                        "ids": list(value.get("evidence_ids") or []),
+                    }]
         target["rows"].append(row)
         target["row_metadata"].append({
+            **({"numeric_fields": numeric_fields} if numeric_fields else {}),
             "record_temp_id": record.get("record_temp_id"),
             "field_evidence_ids": {
                 name: list(value["evidence_ids"])
@@ -302,8 +314,12 @@ def export_run_tables(
                     f"source_scope={record_metadata.get('source_scope') or 'uncertain'}; "
                     f"source_state={record_metadata.get('source_state') or 'uncertain'}"
                 )
+                quantity = numeric_evidence(value)
+                if quantity:
+                    prow["Notes"] += "; " + json.dumps(quantity, ensure_ascii=False, sort_keys=True)
                 prov["rows"].append(prow)
                 prov["row_metadata"].append({
+                    **({"numeric_evidence": quantity, "source_evidence_ids": [evidence_id]} if quantity else {}),
                     "source_task": result.get("task_id"),
                     "source_scope": record_metadata.get("source_scope"),
                     "paper_map_source_state": record_metadata.get("paper_map_source_state"),

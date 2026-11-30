@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from infrared_extraction.paths import resource_root
+from .numeric_observation import apply_numeric_observation
 from typing import Any
 
 from jsonschema import Draft202012Validator
@@ -817,7 +818,11 @@ def validate_task_result(data: dict[str, Any], run_dir: Path, task_id: str, proj
                 if any(CITED_MARKER_RE.search(_evidence_text(block)) for block in cited_blocks):
                     issues.append(TaskIssue("warning", "POSSIBLE_CITED_VALUE", field_path, "Cited/literature wording appears in evidence; verify this is a current-paper value"))
                 normalized = field_value["normalized_value"]
-                schema_errors = list(Draft202012Validator(properties[field_name]).iter_errors(normalized))
+                evidence_only = normalized is None and (
+                    field_value.get("scalar_method") == "no_point"
+                    or field_value.get("representative_value") is not None
+                )
+                schema_errors = [] if evidence_only else list(Draft202012Validator(properties[field_name]).iter_errors(normalized))
                 for error in schema_errors:
                     issues.append(TaskIssue("error", "MYSQL_FIELD_CONSTRAINT", field_path + "/normalized_value", error.message))
                 for violation in _range_violations(field_name, normalized):
@@ -942,8 +947,19 @@ def validate_and_publish_task_result(response_path: Path, run_dir: Path, task_id
     # P3: persist atomic evidence-grounded claims, then validate the lossless
     # deterministic projection rather than treating the model's record-shaped
     # response as a database row.
-    _, _, data = persist_claim_layer(data, directory, root / "contracts")
     request = _load(directory / "request.json")
+    blocks_by_id = {block["evidence_id"]: block for block in request["evidence_blocks"]}
+    for record in data.get("records") or []:
+        if not isinstance(record, dict) or not isinstance(record.get("fields"), dict):
+            continue
+        table = record.get("target_table")
+        specs = request["table_contracts"].get(table, {}).get("properties", {})
+        for name, field_value in record["fields"].items():
+            if not isinstance(field_value, dict):
+                continue
+            cited = [blocks_by_id[eid] for eid in field_value.get("evidence_ids", []) if eid in blocks_by_id]
+            apply_numeric_observation(table, name, specs.get(name), field_value, cited)
+    _, _, data = persist_claim_layer(data, directory, root / "contracts")
     annotate_candidate_provenance(data, request)
     # Re-persist after adding runtime-only provenance so claim_bundle and the
     # published candidate result remain lossless and review-visible.

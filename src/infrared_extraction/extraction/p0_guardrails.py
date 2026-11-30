@@ -284,13 +284,16 @@ def numeric_field_violation(
     if normalized is not None and (not isinstance(normalized, (int, float)) or isinstance(normalized, bool)):
         return f"{table}.{field_name} is numeric, but normalized_value is not a scalar number"
     raw = value.get("raw_value")
-    if status in {"asserted", "uncertain"} and normalized is None:
+    boundary_only = value.get("scalar_method") == "no_point" and value.get("value_qualifier") in {"lt", "le", "gt", "ge"}
+    evidence_point = value.get("scalar_method") == "range_midpoint" and value.get("representative_value") is not None
+    if status in {"asserted", "uncertain"} and normalized is None and not (boundary_only or evidence_point):
         if scalar_from_raw(raw) is None:
             return f"{table}.{field_name} contains a range, inequality, or non-numeric expression; no scalar value may be written"
     is_composition_x = field_name.lower().endswith("composition_x")
     raw_scalar = _composition_scalar(raw) if is_composition_x else scalar_from_raw(raw)
     if (
         raw_scalar is not None
+        and not value.get("scalar_method")
         and isinstance(normalized, (int, float))
         and not isinstance(normalized, bool)
         and not value.get("raw_unit")

@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .enum_policy import is_explicit_source_term, is_forbidden_enum_fallback, load_enum_policy, resolve_known_enum_term
+from .numeric_observation import combine_reported_point, source_interval
 
 
 SYSTEM_FIELDS = {"Record_ID", "LIT_ID", "Sample_ID", "Device_ID"}
@@ -178,12 +179,25 @@ def project_sparse_claim_response(
         groups[(owner, table, record_key)].append((field, claim, evidence_ids))
 
     records = []
+    blocks_by_id = {block["evidence_id"]: block for block in request["evidence_blocks"]}
     for record_number, ((owner, table, record_key), claims) in enumerate(groups.items(), 1):
         fields: dict[str, Any] = {}
+        by_field = defaultdict(list)
         for field, claim, evidence_ids in claims:
-            if field in fields:
-                unresolved.append(_unresolved(len(unresolved) + 1, claim, f"duplicate {field} in record_key={record_key}; use distinct record_key values", evidence_ids))
-                continue
+            by_field[field].append((claim, evidence_ids))
+        for field, proposals in by_field.items():
+            claim, evidence_ids = proposals[0]
+            if len(proposals) > 1:
+                spec = request["table_contracts"][table]["properties"][field]
+                combined = combine_reported_point(table, field, spec, proposals, blocks_by_id)
+                if combined:
+                    claim, evidence_ids = combined
+                else:
+                    has_range = any(source_interval(item.get("raw_value")) for item, _ in proposals)
+                    for duplicate, ids in proposals if has_range else proposals[1:]:
+                        unresolved.append(_unresolved(len(unresolved) + 1, duplicate, f"duplicate {field} in record_key={record_key}; use distinct record_key values", ids))
+                    if has_range:
+                        continue
             fields[field] = {
                 "s": claim.get("status", "asserted"), "r": claim.get("raw_value"),
                 "u": claim.get("raw_unit"), "e": evidence_ids, "c": claim.get("confidence", 0.5),
@@ -192,8 +206,9 @@ def project_sparse_claim_response(
                 fields[field]["source_state"] = claim["source_state"]
             if claim.get("source_state_reason") is not None:
                 fields[field]["source_state_reason"] = claim["source_state_reason"]
-            if claim.get("source_row_id") is not None:
-                fields[field]["source_row_id"] = claim["source_row_id"]
+            for key in ("source_row_id", "range_role", "reported_statistic"):
+                if claim.get(key) is not None:
+                    fields[field][key] = claim[key]
             if "value" in claim:
                 fields[field]["v"] = claim["value"]
             if "evidence_type" in claim:
