@@ -36,7 +36,7 @@ LangGraph 将语料准备、篇内规划、专业任务抽取和结果整理写�
 
 | 资料 | 用途 |
 | --- | --- |
-| [研究设计](docs/research-design.md) | 研究问题、可读公式、协同架构、检索设计和 UML 类图 |
+| [研究设计](docs/research-design.md) · [总体架构与 UML 绘图源码](docs/figures/draw_system.py) | 研究问题、公式、协同架构、检索设计和 UML 类图。绘图使用 Pillow，可指定中文常规和粗体字体。 |
 | [35 表字段字典](contracts/review/35_table_dictionary.json) · [抽取规范](docs/35-table-extraction-spec.docx) | 表的粒度、字段定义、单位、归属与出处 |
 | [两阶段基线方案](docs/two-stage-baseline.docx) | 规范形成依据、固定基线及拟研究的扩展 |
 | [运行时契约](contracts/runtime/) · [业务表契约](contracts/schema/) | 论文规划、任务输入输出、验证与候选表结构 |
